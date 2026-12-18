@@ -511,8 +511,8 @@
               <label for="titleInput">Tiêu đề thẻ Link (hoặc ẩn để gọn như mẫu)</label>
               <input type="text" id="titleInput" placeholder="Vintage Lace Corset – Full Details" />
               <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:500;cursor:pointer;">
-                <input type="checkbox" id="hideTitleCheck" checked style="width:auto;" />
-                Ẩn dòng tiêu đề dưới ảnh (chỉ hiện tên miền gọn như mẫu)
+                <input type="checkbox" id="hideTitleCheck" style="width:auto;" />
+                Ẩn dòng tiêu đề dưới ảnh (chỉ hiện tên miền)
               </label>
             </div>
             <div>
@@ -535,19 +535,25 @@
           <h2>✅ Đã sinh xong! Copy dán Facebook ngay</h2>
 
           <div class="copy-block">
-            <div class="step-label">Bước 1: Dán vào nội dung bài viết Facebook</div>
+            <div class="step-label">Cách đăng bài Facebook (Hiện ảnh + Tiêu đề, ẩn dòng chữ URL)</div>
+            <div class="muted" style="margin:4px 0 8px;">
+              1️⃣ Bấm <b>Copy mỗi Link</b> → dán vào ô Tạo bài viết FB chờ hiện khung ảnh ghép &amp; tiêu đề.<br />
+              2️⃣ <b>Xóa dòng chữ link</b> vừa dán đi → bấm <b>Copy Caption + Hashtags</b> dán vào rồi Đăng!
+            </div>
             <pre id="resPostText"></pre>
-            <button class="btn btn-primary btn-sm" id="copyResPostBtn">📋 Copy Caption + Hashtags</button>
+            <div class="actions" style="margin-top:0;">
+              <button class="btn btn-primary btn-sm" id="copyResPostBtn">📋 Copy Caption + Hashtags</button>
+              <button class="btn btn-dark btn-sm" id="copyResLinkBtn">🔗 Copy mỗi Link</button>
+              <a class="btn btn-light btn-sm" id="resDebugLink" target="_blank" rel="noopener noreferrer">🔍 Kiểm tra ảnh FB</a>
+              <a class="btn btn-light btn-sm" id="resOpenLink" target="_blank" rel="noopener noreferrer">🧪 Test Link</a>
+            </div>
           </div>
 
           <div class="copy-block">
-            <div class="step-label">Bước 2: Dán vào Bình luận đầu tiên (và Ghim lại)</div>
+            <div class="step-label">Hoặc dán vào Bình luận đầu tiên (nếu đăng ảnh thường)</div>
             <pre id="resCommentText"></pre>
             <div class="actions" style="margin-top:0;">
               <button class="btn btn-success btn-sm" id="copyResCommentBtn">📋 Copy Comment + Link</button>
-              <button class="btn btn-light btn-sm" id="copyResLinkBtn">🔗 Copy mỗi Link</button>
-              <a class="btn btn-light btn-sm" id="resDebugLink" target="_blank" rel="noopener noreferrer">🔍 Kiểm tra ảnh FB</a>
-              <a class="btn btn-light btn-sm" id="resOpenLink" target="_blank" rel="noopener noreferrer">🧪 Test Link</a>
             </div>
           </div>
         </div>
