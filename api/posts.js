@@ -85,6 +85,8 @@ module.exports = async (req, res) => {
         commentPrefix,
         target,
         image,
+        width: Number(body.width) || 1200,
+        height: Number(body.height) || 1200,
         createdAt: Date.now(),
       };
 

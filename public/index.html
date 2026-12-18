@@ -297,6 +297,70 @@
       z-index: 99;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .mode-tab {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .mode-tab.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .collage-slots {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .slot {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #f8fafc;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #64748b;
+      text-align: center;
+      padding: 4px;
+    }
+    .slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      inset: 0;
+    }
+    .slot-label {
+      position: absolute;
+      bottom: 4px;
+      left: 4px;
+      background: rgba(15, 23, 42, 0.75);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+      z-index: 2;
+    }
   </style>
 </head>
 <body>
@@ -345,20 +409,65 @@
         <div class="card">
           <h2>1. Chọn ảnh bài đăng</h2>
 
-          <div class="dropzone" id="dropzone">
-            <input type="file" id="fileInput" accept="image/*" />
-            <div style="font-size:28px;margin-bottom:6px;">📸</div>
-            <div style="font-weight:600;">Bấm chọn ảnh hoặc kéo thả ảnh vào đây</div>
-            <div class="muted" style="margin-top:4px;">Ảnh tự động tối ưu gọn nhẹ chuẩn preview Facebook</div>
+          <div class="mode-tabs">
+            <button type="button" class="mode-tab active" id="tabCollage">🧩 Ghép Album +30 (như mẫu FB)</button>
+            <button type="button" class="mode-tab" id="tabSingle">🖼️ 1 Ảnh đơn</button>
           </div>
 
-          <div class="preview-wrap" id="previewWrap">
-            <img id="previewImg" alt="Preview" />
-            <button type="button" class="remove-img" id="removeImgBtn">✕ Đổi ảnh</button>
+          <!-- Mode A: Ghép Album +30 -->
+          <div id="collageMode">
+            <div class="dropzone" id="collageDropzone">
+              <input type="file" id="collageMultiInput" accept="image/*" multiple />
+              <div style="font-size:26px;margin-bottom:4px;">🧩</div>
+              <div style="font-weight:600;">Chọn 4 ảnh cùng lúc (hoặc kéo thả vào đây)</div>
+              <div class="muted" style="margin-top:4px;">Tự ghép 1 ảnh to trên + 3 ảnh nhỏ dưới + chữ <b>+30</b> giống hệt album Facebook</div>
+            </div>
+
+            <div class="collage-slots" id="collageSlots">
+              <div class="slot" data-idx="0"><span class="slot-label">Ảnh 1 (To)</span><span>+ Chọn</span></div>
+              <div class="slot" data-idx="1"><span class="slot-label">Ảnh 2</span><span>+ Chọn</span></div>
+              <div class="slot" data-idx="2"><span class="slot-label">Ảnh 3</span><span>+ Chọn</span></div>
+              <div class="slot" data-idx="3"><span class="slot-label">Ảnh 4 (+30)</span><span>+ Chọn</span></div>
+            </div>
+            <input type="file" id="collageSlotInput" accept="image/*" style="display:none;" />
+
+            <div class="row" style="margin-top:10px;">
+              <div>
+                <label for="badgeTextInput">Chữ đè trên ảnh thứ 4 (để trống nếu tắt)</label>
+                <input type="text" id="badgeTextInput" value="+30" placeholder="+30, +15, +50..." />
+              </div>
+              <div>
+                <label for="collageRatioSelect">Khung ảnh preview</label>
+                <select id="collageRatioSelect">
+                  <option value="1200x1200">Vuông 1:1 (1200×1200 — giống mẫu FB nhất)</option>
+                  <option value="1200x630">Ngang chuẩn (1200×630)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="preview-wrap" id="collagePreviewWrap">
+              <img id="collagePreviewImg" alt="Collage Preview" />
+              <button type="button" class="remove-img" id="clearCollageBtn">✕ Xóa ghép</button>
+            </div>
           </div>
 
-          <label for="imageUrlInput">Hoặc dán trực tiếp URL ảnh (nếu không upload file)</label>
-          <input type="url" id="imageUrlInput" placeholder="https://... (bỏ trống nếu đã chọn ảnh ở trên)" />
+          <!-- Mode B: 1 Ảnh đơn -->
+          <div id="singleMode" style="display:none;">
+            <div class="dropzone" id="dropzone">
+              <input type="file" id="fileInput" accept="image/*" />
+              <div style="font-size:28px;margin-bottom:6px;">📸</div>
+              <div style="font-weight:600;">Bấm chọn ảnh hoặc kéo thả ảnh vào đây</div>
+              <div class="muted" style="margin-top:4px;">Ảnh tự động tối ưu gọn nhẹ chuẩn preview Facebook</div>
+            </div>
+
+            <div class="preview-wrap" id="previewWrap">
+              <img id="previewImg" alt="Preview" />
+              <button type="button" class="remove-img" id="removeImgBtn">✕ Đổi ảnh</button>
+            </div>
+
+            <label for="imageUrlInput">Hoặc dán trực tiếp URL ảnh (nếu không upload file)</label>
+            <input type="url" id="imageUrlInput" placeholder="https://... (bỏ trống nếu đã chọn ảnh ở trên)" />
+          </div>
         </div>
 
         <div class="card">
@@ -456,7 +565,12 @@
 
   <script>
     const state = {
+      mode: "collage", // "collage" | "single"
+      collageImages: [null, null, null, null], // HTMLImageElement[]
+      activeSlotIdx: 0,
       imageDataUrl: "",
+      imageWidth: 1200,
+      imageHeight: 1200,
       storageMode: "local",
       hasServerGeminiKey: false,
       defaultTarget: localStorage.getItem("slink_target") || "https://adsgateway.net/WRMP8",
@@ -490,6 +604,180 @@
       }
     }
 
+    function loadImageElement(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => resolve({ img, src: e.target.result });
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function drawCover(ctx, img, x, y, w, h) {
+      if (!img) {
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(x, y, w, h);
+        return;
+      }
+      const imgRatio = img.width / img.height;
+      const boxRatio = w / h;
+      let sx = 0, sy = 0, sw = img.width, sh = img.height;
+      if (imgRatio > boxRatio) {
+        sw = img.height * boxRatio;
+        sx = (img.width - sw) / 2;
+      } else {
+        sh = img.width / boxRatio;
+        sy = (img.height - sh) / 2;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+    }
+
+    function renderCollageCanvas() {
+      const filled = state.collageImages.filter(Boolean);
+      if (!filled.length) {
+        if (state.mode === "collage") state.imageDataUrl = "";
+        $("collagePreviewWrap").style.display = "none";
+        return;
+      }
+
+      const ratioVal = $("collageRatioSelect").value;
+      const [W, H] = ratioVal === "1200x630" ? [1200, 630] : [1200, 1200];
+      state.imageWidth = W;
+      state.imageHeight = H;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      // Nền trắng tạo đường viền giữa các ảnh giống Facebook
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      const gap = H === 1200 ? 8 : 6;
+      const topH = Math.round(H * 0.62);
+      const botY = topH + gap;
+      const botH = H - botY;
+      const botW = (W - gap * 2) / 3;
+
+      const img0 = state.collageImages[0] || filled[0];
+      const img1 = state.collageImages[1] || filled[1 % filled.length];
+      const img2 = state.collageImages[2] || filled[2 % filled.length];
+      const img3 = state.collageImages[3] || filled[3 % filled.length];
+
+      drawCover(ctx, img0, 0, 0, W, topH);
+      drawCover(ctx, img1, 0, botY, botW, botH);
+      drawCover(ctx, img2, botW + gap, botY, botW, botH);
+      drawCover(ctx, img3, (botW + gap) * 2, botY, botW, botH);
+
+      const badge = $("badgeTextInput").value.trim();
+      if (badge) {
+        const bx = (botW + gap) * 2;
+        ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+        ctx.fillRect(bx, botY, botW, botH);
+
+        ctx.fillStyle = "#ffffff";
+        const fontSize = H === 1200 ? 108 : 68;
+        ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(badge, bx + botW / 2, botY + botH / 2 + 4);
+      }
+
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.86);
+      state.imageDataUrl = dataUrl;
+      $("collagePreviewImg").src = dataUrl;
+      $("collagePreviewWrap").style.display = "block";
+
+      if (!$("captionInput").value.trim()) {
+        generateCaption();
+      }
+    }
+
+    function updateSlotUI(idx, src) {
+      const slot = document.querySelector(`.slot[data-idx="${idx}"]`);
+      if (!slot) return;
+      const labels = ["Ảnh 1 (To)", "Ảnh 2", "Ảnh 3", `Ảnh 4 (${$("badgeTextInput").value.trim() || "Góc"})`];
+      slot.innerHTML = src
+        ? `<img src="${src}" alt="" /><span class="slot-label">${labels[idx]}</span>`
+        : `<span class="slot-label">${labels[idx]}</span><span>+ Chọn</span>`;
+    }
+
+    async function handleCollageFiles(files) {
+      const imgs = Array.from(files).filter((f) => f.type.startsWith("image/")).slice(0, 4);
+      if (!imgs.length) return;
+      for (let i = 0; i < imgs.length; i++) {
+        const { img, src } = await loadImageElement(imgs[i]);
+        state.collageImages[i] = img;
+        updateSlotUI(i, src);
+      }
+      renderCollageCanvas();
+    }
+
+    // Mode switching
+    $("tabCollage").addEventListener("click", () => {
+      state.mode = "collage";
+      $("tabCollage").classList.add("active");
+      $("tabSingle").classList.remove("active");
+      $("collageMode").style.display = "block";
+      $("singleMode").style.display = "none";
+      renderCollageCanvas();
+    });
+    $("tabSingle").addEventListener("click", () => {
+      state.mode = "single";
+      $("tabSingle").classList.add("active");
+      $("tabCollage").classList.remove("active");
+      $("singleMode").style.display = "block";
+      $("collageMode").style.display = "none";
+      state.imageDataUrl = $("previewImg").src.startsWith("data:") ? $("previewImg").src : "";
+    });
+
+    // Collage listeners
+    const collageDrop = $("collageDropzone");
+    collageDrop.addEventListener("click", () => $("collageMultiInput").click());
+    $("collageMultiInput").addEventListener("change", (e) => {
+      if (e.target.files.length) handleCollageFiles(e.target.files);
+    });
+    collageDrop.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      collageDrop.classList.add("drag");
+    });
+    collageDrop.addEventListener("dragleave", () => collageDrop.classList.remove("drag"));
+    collageDrop.addEventListener("drop", (e) => {
+      e.preventDefault();
+      collageDrop.classList.remove("drag");
+      if (e.dataTransfer.files.length) handleCollageFiles(e.dataTransfer.files);
+    });
+    $("collageSlots").addEventListener("click", (e) => {
+      const slot = e.target.closest(".slot");
+      if (!slot) return;
+      state.activeSlotIdx = Number(slot.dataset.idx);
+      $("collageSlotInput").click();
+    });
+    $("collageSlotInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const { img, src } = await loadImageElement(file);
+      state.collageImages[state.activeSlotIdx] = img;
+      updateSlotUI(state.activeSlotIdx, src);
+      e.target.value = "";
+      renderCollageCanvas();
+    });
+    $("badgeTextInput").addEventListener("input", renderCollageCanvas);
+    $("collageRatioSelect").addEventListener("change", renderCollageCanvas);
+    $("clearCollageBtn").addEventListener("click", () => {
+      state.collageImages = [null, null, null, null];
+      state.imageDataUrl = "";
+      $("collageMultiInput").value = "";
+      for (let i = 0; i < 4; i++) updateSlotUI(i, "");
+      $("collagePreviewWrap").style.display = "none";
+    });
+
     // Nén ảnh ngay trên trình duyệt để upload cực nhanh và nhẹ (< 500KB)
     function compressImage(file, maxWidth = 1200, quality = 0.85) {
       return new Promise((resolve, reject) => {
@@ -502,6 +790,8 @@
               height = Math.round((height * maxWidth) / width);
               width = maxWidth;
             }
+            state.imageWidth = width;
+            state.imageHeight = height;
             const canvas = document.createElement("canvas");
             canvas.width = width;
             canvas.height = height;
@@ -697,7 +987,9 @@
             commentPrefix: state.commentPrefix,
             target,
             imageDataUrl: state.imageDataUrl,
-            imageUrl,
+            imageUrl: state.mode === "single" ? imageUrl : "",
+            width: state.imageWidth,
+            height: state.imageHeight,
           }),
         });
         const data = await res.json();

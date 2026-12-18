@@ -61,13 +61,16 @@ module.exports = async (req, res) => {
   const pageUrl = id ? `${baseUrl}/p/${encodeURIComponent(id)}` : baseUrl;
   const imgType = guessImageType(image);
 
+  const imgWidth = (post && post.width) || 1200;
+  const imgHeight = (post && post.height) || 1200;
+
   const imageMeta = image
     ? `
   <meta property="og:image" content="${escapeHtml(image)}" />
   <meta property="og:image:secure_url" content="${escapeHtml(image)}" />
   <meta property="og:image:type" content="${imgType}" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
+  <meta property="og:image:width" content="${imgWidth}" />
+  <meta property="og:image:height" content="${imgHeight}" />
   <meta name="twitter:image" content="${escapeHtml(image)}" />`
     : "";
 
