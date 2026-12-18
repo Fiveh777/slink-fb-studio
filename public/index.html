@@ -433,13 +433,22 @@
 
             <div class="row" style="margin-top:10px;">
               <div>
+                <label for="collageLayoutSelect">Bố cục ghép (chuẩn 1200×630 không bị FB cắt)</label>
+                <select id="collageLayoutSelect">
+                  <option value="portrait" selected>✨ Dọc không cắt (hợp ảnh người mẫu — hiện đủ đầu &amp; dáng)</option>
+                  <option value="top-blur">📐 1 Trên + 3 Dưới (Ảnh 1 hiện đủ trên nền mờ)</option>
+                  <option value="top-cover">🖼️ 1 Trên + 3 Dưới (Ảnh 1 tràn viền — hợp ảnh ngang)</option>
+                </select>
+              </div>
+              <div>
                 <label for="badgeTextInput">Chữ đè trên ảnh thứ 4 (để trống nếu tắt)</label>
                 <input type="text" id="badgeTextInput" value="+30" placeholder="+30, +15, +50..." />
               </div>
-              <div>
-                <label for="topFocusRange">Canh khung Ảnh 1 (Lên / Xuống): <span id="topFocusVal">10%</span></label>
-                <input type="range" id="topFocusRange" min="0" max="100" value="10" style="width:100%;margin-top:8px;cursor:pointer;" />
-              </div>
+            </div>
+
+            <div id="topFocusWrap" style="display:none;margin-top:6px;">
+              <label for="topFocusRange">Canh khung Ảnh 1 (Lên / Xuống): <span id="topFocusVal">10%</span></label>
+              <input type="range" id="topFocusRange" min="0" max="100" value="10" style="width:100%;cursor:pointer;" />
             </div>
 
             <div class="preview-wrap" id="collagePreviewWrap">
@@ -648,6 +657,42 @@
       ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
     }
 
+    function drawContainBlurred(ctx, img, x, y, w, h) {
+      if (!img) {
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(x, y, w, h);
+        return;
+      }
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+      // Nền mờ 2 bên từ chính ảnh gốc
+      ctx.filter = "blur(18px) brightness(0.85)";
+      drawCover(ctx, img, x - 20, y - 20, w + 40, h + 40, 0.2);
+      ctx.filter = "none";
+
+      // Vẽ trọn vẹn ảnh gốc ở giữa không cắt 1 pixel nào
+      const scale = Math.min(w / img.width, h / img.height);
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+      const dx = x + (w - dw) / 2;
+      const dy = y + (h - dh) / 2;
+      ctx.drawImage(img, dx, dy, dw, dh);
+      ctx.restore();
+    }
+
+    function drawBadge(ctx, badge, x, y, w, h, fontSize = 76) {
+      if (!badge) return;
+      ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+      ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(badge, x + w / 2, y + h / 2 + 4);
+    }
+
     function renderCollageCanvas() {
       const filled = state.collageImages.filter(Boolean);
       if (!filled.length) {
@@ -662,6 +707,9 @@
       state.imageWidth = W;
       state.imageHeight = H;
 
+      const layout = $("collageLayoutSelect").value;
+      $("topFocusWrap").style.display = layout === "top-cover" ? "block" : "none";
+
       const canvas = document.createElement("canvas");
       canvas.width = W;
       canvas.height = H;
@@ -672,33 +720,41 @@
       ctx.fillRect(0, 0, W, H);
 
       const gap = 6;
-      const topH = 384;
-      const botY = topH + gap;
-      const botH = H - botY;
-      const botW = (W - gap * 2) / 3;
-
       const img0 = state.collageImages[0] || filled[0];
       const img1 = state.collageImages[1] || filled[1 % filled.length];
       const img2 = state.collageImages[2] || filled[2 % filled.length];
       const img3 = state.collageImages[3] || filled[3 % filled.length];
-
-      const topBias = Number($("topFocusRange").value) / 100;
-      drawCover(ctx, img0, 0, 0, W, topH, topBias);
-      drawCover(ctx, img1, 0, botY, botW, botH, 0.12);
-      drawCover(ctx, img2, botW + gap, botY, botW, botH, 0.12);
-      drawCover(ctx, img3, (botW + gap) * 2, botY, botW, botH, 0.12);
-
       const badge = $("badgeTextInput").value.trim();
-      if (badge) {
-        const bx = (botW + gap) * 2;
-        ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
-        ctx.fillRect(bx, botY, botW, botH);
 
-        ctx.fillStyle = "#ffffff";
-        ctx.font = `700 76px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(badge, bx + botW / 2, botY + botH / 2 + 4);
+      if (layout === "portrait") {
+        // Bố cục dọc 1200x630: Ảnh 1 to bên trái (460x630) + Ảnh 2 dọc giữa (364x630) + Ảnh 3 & 4 xếp chồng bên phải (364x312)
+        const w1 = 460;
+        const w2 = 364;
+        const w3 = W - w1 - w2 - gap * 2;
+        const hHalf = (H - gap) / 2;
+
+        drawCover(ctx, img0, 0, 0, w1, H, 0.12);
+        drawCover(ctx, img1, w1 + gap, 0, w2, H, 0.12);
+        drawCover(ctx, img2, w1 + w2 + gap * 2, 0, w3, hHalf, 0.12);
+        drawCover(ctx, img3, w1 + w2 + gap * 2, hHalf + gap, w3, hHalf, 0.12);
+        drawBadge(ctx, badge, w1 + w2 + gap * 2, hHalf + gap, w3, hHalf, 84);
+      } else {
+        // Bố cục 1 trên + 3 dưới
+        const topH = 384;
+        const botY = topH + gap;
+        const botH = H - botY;
+        const botW = (W - gap * 2) / 3;
+
+        if (layout === "top-blur") {
+          drawContainBlurred(ctx, img0, 0, 0, W, topH);
+        } else {
+          const topBias = Number($("topFocusRange").value) / 100;
+          drawCover(ctx, img0, 0, 0, W, topH, topBias);
+        }
+        drawCover(ctx, img1, 0, botY, botW, botH, 0.12);
+        drawCover(ctx, img2, botW + gap, botY, botW, botH, 0.12);
+        drawCover(ctx, img3, (botW + gap) * 2, botY, botW, botH, 0.12);
+        drawBadge(ctx, badge, (botW + gap) * 2, botY, botW, botH, 76);
       }
 
       const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
@@ -781,6 +837,7 @@
       renderCollageCanvas();
     });
     $("badgeTextInput").addEventListener("input", renderCollageCanvas);
+    $("collageLayoutSelect").addEventListener("change", renderCollageCanvas);
     $("topFocusRange").addEventListener("input", () => {
       $("topFocusVal").textContent = $("topFocusRange").value + "%";
       renderCollageCanvas();
