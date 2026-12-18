@@ -439,8 +439,8 @@
               <div>
                 <label for="collageRatioSelect">Khung ảnh preview</label>
                 <select id="collageRatioSelect">
-                  <option value="1200x1200">Vuông 1:1 (1200×1200 — giống mẫu FB nhất)</option>
-                  <option value="1200x630">Ngang chuẩn (1200×630)</option>
+                  <option value="1200x630" selected>Ngang chuẩn Facebook (1200×630 — không bị cắt)</option>
+                  <option value="1200x1200">Vuông 1:1 (1200×1200)</option>
                 </select>
               </div>
             </div>
@@ -584,7 +584,7 @@
       activeSlotIdx: 0,
       imageDataUrl: "",
       imageWidth: 1200,
-      imageHeight: 1200,
+      imageHeight: 630,
       storageMode: "local",
       hasServerGeminiKey: false,
       defaultTarget: localStorage.getItem("slink_target") || "https://adsgateway.net/WRMP8",
@@ -647,7 +647,7 @@
       } else {
         sh = img.width / boxRatio;
         // Ưu tiên giữ phần đầu/mặt người mẫu thay vì cắt giữa
-        sy = (img.height - sh) * 0.12;
+        sy = (img.height - sh) * 0.08;
       }
       ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
     }
@@ -697,7 +697,7 @@
         ctx.fillRect(bx, botY, botW, botH);
 
         ctx.fillStyle = "#ffffff";
-        const fontSize = H === 1200 ? 108 : 68;
+        const fontSize = H === 1200 ? 108 : 74;
         ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";

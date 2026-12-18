@@ -62,7 +62,7 @@ module.exports = async (req, res) => {
   const imgType = guessImageType(image);
 
   const imgWidth = (post && post.width) || 1200;
-  const imgHeight = (post && post.height) || 1200;
+  const imgHeight = (post && post.height) || 630;
 
   const imageMeta = image
     ? `
