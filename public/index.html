@@ -419,8 +419,8 @@
             <div class="dropzone" id="collageDropzone">
               <input type="file" id="collageMultiInput" accept="image/*" multiple />
               <div style="font-size:26px;margin-bottom:4px;">🧩</div>
-              <div style="font-weight:600;">Chọn 4 ảnh cùng lúc (hoặc kéo thả vào đây)</div>
-              <div class="muted" style="margin-top:4px;">Tự ghép 1 ảnh to trên + 3 ảnh nhỏ dưới + chữ <b>+30</b> giống hệt album Facebook</div>
+              <div style="font-weight:600;">Chọn 4 ảnh, kéo thả, hoặc bấm <kbd style="background:#e2e8f0;padding:2px 6px;border-radius:5px;">Cmd+V</kbd> / <kbd style="background:#e2e8f0;padding:2px 6px;border-radius:5px;">Ctrl+V</kbd> dán ảnh</div>
+              <div class="muted" style="margin-top:4px;">Mỗi lần dán (Cmd+V / Ctrl+V) sẽ tự điền lần lượt Ảnh 1 → Ảnh 4 và tự ghép chữ <b>+30</b></div>
             </div>
 
             <div class="collage-slots" id="collageSlots">
@@ -456,7 +456,7 @@
             <div class="dropzone" id="dropzone">
               <input type="file" id="fileInput" accept="image/*" />
               <div style="font-size:28px;margin-bottom:6px;">📸</div>
-              <div style="font-weight:600;">Bấm chọn ảnh hoặc kéo thả ảnh vào đây</div>
+              <div style="font-weight:600;">Chọn ảnh, kéo thả, hoặc bấm <kbd style="background:#e2e8f0;padding:2px 6px;border-radius:5px;">Cmd+V</kbd> / <kbd style="background:#e2e8f0;padding:2px 6px;border-radius:5px;">Ctrl+V</kbd> dán ảnh</div>
               <div class="muted" style="margin-top:4px;">Ảnh tự động tối ưu gọn nhẹ chuẩn preview Facebook</div>
             </div>
 
@@ -782,10 +782,50 @@
     $("collageRatioSelect").addEventListener("change", renderCollageCanvas);
     $("clearCollageBtn").addEventListener("click", () => {
       state.collageImages = [null, null, null, null];
+      state.activeSlotIdx = 0;
       state.imageDataUrl = "";
       $("collageMultiInput").value = "";
       for (let i = 0; i < 4; i++) updateSlotUI(i, "");
       $("collagePreviewWrap").style.display = "none";
+    });
+
+    // Hỗ trợ dán ảnh trực tiếp bằng Cmd+V / Ctrl+V ở bất kỳ đâu trên trang
+    document.addEventListener("paste", async (e) => {
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+
+      const imageFiles = [];
+      for (const item of items) {
+        if (item.kind === "file" && item.type.startsWith("image/")) {
+          const f = item.getAsFile();
+          if (f) imageFiles.push(f);
+        }
+      }
+      if (!imageFiles.length) return;
+
+      e.preventDefault();
+
+      if (state.mode === "single") {
+        await handleFile(imageFiles[0]);
+        showToast("📸 Đã dán ảnh thành công!");
+        return;
+      }
+
+      // Chế độ Ghép Album +30: tự điền vào ô trống tiếp theo (hoặc xoay vòng 0..3)
+      for (const file of imageFiles) {
+        let targetIdx = state.collageImages.findIndex((x) => !x);
+        if (targetIdx === -1) {
+          targetIdx = state.activeSlotIdx % 4;
+          state.activeSlotIdx = (targetIdx + 1) % 4;
+        } else {
+          state.activeSlotIdx = (targetIdx + 1) % 4;
+        }
+        const { img, src } = await loadImageElement(file);
+        state.collageImages[targetIdx] = img;
+        updateSlotUI(targetIdx, src);
+        showToast(`🧩 Đã dán vào Ảnh ${targetIdx + 1}!`);
+      }
+      renderCollageCanvas();
     });
 
     // Nén ảnh ngay trên trình duyệt để upload cực nhanh và nhẹ (< 500KB)
