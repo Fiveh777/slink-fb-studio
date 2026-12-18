@@ -78,20 +78,25 @@ module.exports = async (req, res) => {
     ? ""
     : `<script>window.location.replace(${JSON.stringify(target)});</script>`;
 
+  const hideTitle = Boolean(post && post.hideTitle);
+  const ogTitleTag = hideTitle
+    ? `<meta property="og:title" content="&#8203;" />`
+    : `<meta property="og:title" content="${escapeHtml(title)}" />`;
+  const ogDescTag = hideTitle
+    ? ""
+    : `\n  <meta property="og:description" content="${escapeHtml(description)}" />`;
+  const pageTitleTag = hideTitle ? "&#8203;" : escapeHtml(title);
+
   const html = `<!DOCTYPE html>
 <html lang="en" prefix="og: https://ogp.me/ns#">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${escapeHtml(title)}</title>
-  <meta name="description" content="${escapeHtml(description)}" />
-  <meta property="og:title" content="${escapeHtml(title)}" />
-  <meta property="og:description" content="${escapeHtml(description)}" />
+  <title>${pageTitleTag}</title>
+  ${ogTitleTag}${ogDescTag}
   <meta property="og:url" content="${escapeHtml(pageUrl)}" />
   <meta property="og:type" content="website" />${imageMeta}
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="${escapeHtml(title)}" />
-  <meta name="twitter:description" content="${escapeHtml(description)}" />
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;

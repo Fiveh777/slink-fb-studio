@@ -508,8 +508,12 @@
 
           <div class="row">
             <div>
-              <label for="titleInput">Tiêu đề thẻ Link (hiện khi dán comment FB)</label>
+              <label for="titleInput">Tiêu đề thẻ Link (hoặc ẩn để gọn như mẫu)</label>
               <input type="text" id="titleInput" placeholder="Vintage Lace Corset – Full Details" />
+              <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:500;cursor:pointer;">
+                <input type="checkbox" id="hideTitleCheck" checked style="width:auto;" />
+                Ẩn dòng tiêu đề dưới ảnh (chỉ hiện tên miền gọn như mẫu)
+              </label>
             </div>
             <div>
               <label for="targetInput">Link Direct Slink</label>
@@ -990,6 +994,7 @@
             imageUrl: state.mode === "single" ? imageUrl : "",
             width: state.imageWidth,
             height: state.imageHeight,
+            hideTitle: $("hideTitleCheck").checked,
           }),
         });
         const data = await res.json();

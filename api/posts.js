@@ -87,6 +87,7 @@ module.exports = async (req, res) => {
         image,
         width: Number(body.width) || 1200,
         height: Number(body.height) || 1200,
+        hideTitle: Boolean(body.hideTitle),
         createdAt: Date.now(),
       };
 
