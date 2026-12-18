@@ -1,0 +1,10 @@
+{
+  "rewrites": [
+    { "source": "/p/:id", "destination": "/api/p?id=:id" }
+  ],
+  "functions": {
+    "api/*.js": {
+      "maxDuration": 30
+    }
+  }
+}
