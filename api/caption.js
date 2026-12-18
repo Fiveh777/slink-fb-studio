@@ -34,7 +34,7 @@ module.exports = async (req, res) => {
 
     let result;
     if (useAI && (apiKey || process.env.GEMINI_API_KEY)) {
-      result = await generateAICaption({ imageDataUrl, keyword, style, lang, apiKey });
+      result = await generateAICaption({ imageDataUrl, keyword, style, lang, apiKey, badge });
     } else {
       result = generateLocalCaption({ keyword, style, lang, badge });
     }
