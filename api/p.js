@@ -9,6 +9,20 @@ function escapeHtml(str = "") {
     .replace(/'/g, "&#39;");
 }
 
+function guessImageType(url = "") {
+  const lower = url.toLowerCase();
+  if (lower.includes(".png")) return "image/png";
+  if (lower.includes(".webp")) return "image/webp";
+  if (lower.includes(".gif")) return "image/gif";
+  return "image/jpeg";
+}
+
+function isSocialCrawler(ua = "") {
+  return /facebookexternalhit|facebot|twitterbot|telegrambot|whatsapp|linkedinbot|pinterest|zalo|discordbot|slackbot/i.test(
+    ua
+  );
+}
+
 module.exports = async (req, res) => {
   const id = req.query && req.query.id ? String(req.query.id) : "";
   const host = req.headers["x-forwarded-host"] || req.headers.host || "localhost:3000";
@@ -16,6 +30,8 @@ module.exports = async (req, res) => {
     req.headers["x-forwarded-proto"] ||
     (host.startsWith("localhost") || host.startsWith("127.0.0.1") ? "http" : "https");
   const baseUrl = `${proto}://${host}`;
+  const ua = req.headers["user-agent"] || "";
+  const isBot = isSocialCrawler(ua);
 
   let post = null;
   if (id && id !== "go") {
@@ -24,7 +40,6 @@ module.exports = async (req, res) => {
     } catch {}
   }
 
-  // Hỗ trợ cả chế độ link không cần lưu DB: /p/go?t=Title&i=ImageURL&u=TargetURL
   const title =
     (post && post.title) ||
     (req.query && req.query.t) ||
@@ -44,22 +59,36 @@ module.exports = async (req, res) => {
   }
 
   const pageUrl = id ? `${baseUrl}/p/${encodeURIComponent(id)}` : baseUrl;
+  const imgType = guessImageType(image);
+
+  const imageMeta = image
+    ? `
+  <meta property="og:image" content="${escapeHtml(image)}" />
+  <meta property="og:image:secure_url" content="${escapeHtml(image)}" />
+  <meta property="og:image:type" content="${imgType}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:image" content="${escapeHtml(image)}" />`
+    : "";
+
+  const redirectScript = isBot
+    ? ""
+    : `<script>window.location.replace(${JSON.stringify(target)});</script>`;
 
   const html = `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" prefix="og: https://ogp.me/ns#">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(title)}</title>
+  <meta name="description" content="${escapeHtml(description)}" />
   <meta property="og:title" content="${escapeHtml(title)}" />
   <meta property="og:description" content="${escapeHtml(description)}" />
   <meta property="og:url" content="${escapeHtml(pageUrl)}" />
-  <meta property="og:type" content="website" />
-  ${image ? `<meta property="og:image" content="${escapeHtml(image)}" />` : ""}
+  <meta property="og:type" content="website" />${imageMeta}
   <meta name="twitter:card" content="summary_large_image" />
-  <noscript>
-    <meta http-equiv="refresh" content="0;url=${escapeHtml(target)}" />
-  </noscript>
+  <meta name="twitter:title" content="${escapeHtml(title)}" />
+  <meta name="twitter:description" content="${escapeHtml(description)}" />
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -74,14 +103,14 @@ module.exports = async (req, res) => {
       text-align: center;
       padding: 20px;
     }
+    img { max-width: 100%; max-height: 360px; border-radius: 12px; margin-bottom: 16px; }
     a { color: #2563eb; text-decoration: underline; font-weight: 600; }
   </style>
 </head>
 <body>
+  ${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(title)}" />` : ""}
   <p>Redirecting...<br /><a href="${escapeHtml(target)}" rel="noopener noreferrer">Click here if not redirected</a></p>
-  <script>
-    window.location.replace(${JSON.stringify(target)});
-  </script>
+  ${redirectScript}
 </body>
 </html>`;
 

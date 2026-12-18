@@ -2,6 +2,7 @@ const {
   DEFAULT_TARGET,
   generateId,
   saveImageFromDataUrl,
+  saveImageFromUrl,
   listPosts,
   savePost,
   deletePost,
@@ -66,6 +67,13 @@ module.exports = async (req, res) => {
 
       if (body.imageDataUrl) {
         image = await saveImageFromDataUrl(id, body.imageDataUrl);
+      } else if (image && /^https?:\/\//i.test(image)) {
+        // Tự động tải ảnh từ URL (đặc biệt là fbcdn.net) về lưu trên Vercel Blob để Facebook hiển thị được og:image
+        try {
+          image = await saveImageFromUrl(id, image);
+        } catch {
+          // Nếu không tải được thì giữ nguyên URL gốc
+        }
       }
 
       const post = {
