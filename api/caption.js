@@ -30,13 +30,13 @@ module.exports = async (req, res) => {
 
   try {
     const body = await readJsonBody(req);
-    const { imageDataUrl, keyword, style, lang, apiKey, useAI } = body;
+    const { imageDataUrl, keyword, style, lang, apiKey, useAI, badge } = body;
 
     let result;
     if (useAI && (apiKey || process.env.GEMINI_API_KEY)) {
       result = await generateAICaption({ imageDataUrl, keyword, style, lang, apiKey });
     } else {
-      result = generateLocalCaption({ keyword, style, lang });
+      result = generateLocalCaption({ keyword, style, lang, badge });
     }
 
     return res.status(200).json({ ok: true, ...result });

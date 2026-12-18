@@ -508,8 +508,11 @@
 
           <div class="row">
             <div>
-              <label for="titleInput">Tiêu đề thẻ Link (hoặc ẩn để gọn như mẫu)</label>
-              <input type="text" id="titleInput" placeholder="Vintage Lace Corset – Full Details" />
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;margin-bottom:6px;">
+                <label for="titleInput" style="margin:0;">Tiêu đề thẻ Link (kích thích click)</label>
+                <button type="button" class="btn btn-light btn-sm" id="shuffleTitleBtn" style="padding:3px 8px;font-size:11.5px;">🎲 Đổi tiêu đề hot</button>
+              </div>
+              <input type="text" id="titleInput" placeholder="See All +30 Unseen Photos Here 🔥" />
               <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:500;cursor:pointer;">
                 <input type="checkbox" id="hideTitleCheck" style="width:auto;" />
                 Ẩn dòng tiêu đề dưới ảnh (chỉ hiện tên miền)
@@ -939,6 +942,7 @@
             keyword: $("keywordInput").value.trim(),
             style: $("styleSelect").value,
             lang: $("langSelect").value,
+            badge: $("badgeTextInput").value.trim() || "+30",
             apiKey: state.geminiKey,
             useAI,
           }),
@@ -948,9 +952,7 @@
 
         $("captionInput").value = data.caption;
         $("hashtagsInput").value = data.hashtags;
-        if (!$("titleInput").value.trim() || data.source === "gemini") {
-          $("titleInput").value = data.title;
-        }
+        $("titleInput").value = data.title;
         $("captionSourceHint").textContent =
           data.source === "gemini" ? "✨ Sinh bởi Gemini AI (nhìn ảnh)" : "⚡ Mẫu kéo tương tác (bấm lại để đổi mẫu)";
       } catch (err) {
@@ -962,6 +964,26 @@
     }
 
     $("genCaptionBtn").addEventListener("click", generateCaption);
+
+    $("shuffleTitleBtn").addEventListener("click", async () => {
+      try {
+        const res = await fetch("/api/caption", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            keyword: $("keywordInput").value.trim(),
+            style: $("styleSelect").value,
+            lang: $("langSelect").value,
+            badge: $("badgeTextInput").value.trim() || "+30",
+            useAI: false,
+          }),
+        });
+        const data = await res.json();
+        if (data.ok && data.title) {
+          $("titleInput").value = data.title;
+        }
+      } catch {}
+    });
 
     function buildPostUrl(post) {
       if (post.statelessUrl) return post.statelessUrl;
