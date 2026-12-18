@@ -480,6 +480,7 @@
             <div>
               <label for="styleSelect">Phong cách Caption</label>
               <select id="styleSelect">
+                <option value="glam">🔥 Quyến rũ / Glam &amp; Bold (chọn 1–4)</option>
                 <option value="ab">Chọn A hay B (kéo comment mạnh)</option>
                 <option value="aesthetic">Thời trang / Aesthetic</option>
                 <option value="curious">Tò mò / Viral</option>
@@ -645,7 +646,8 @@
         sx = (img.width - sw) / 2;
       } else {
         sh = img.width / boxRatio;
-        sy = (img.height - sh) / 2;
+        // Ưu tiên giữ phần đầu/mặt người mẫu thay vì cắt giữa
+        sy = (img.height - sh) * 0.12;
       }
       ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
     }
@@ -953,8 +955,10 @@
         $("captionInput").value = data.caption;
         $("hashtagsInput").value = data.hashtags;
         $("titleInput").value = data.title;
-        $("captionSourceHint").textContent =
-          data.source === "gemini" ? "✨ Sinh bởi Gemini AI (nhìn ảnh)" : "⚡ Mẫu kéo tương tác (bấm lại để đổi mẫu)";
+        $("captionSourceHint").innerHTML =
+          data.source === "gemini"
+            ? "✨ AI đã nhìn ảnh & tự viết!"
+            : '⚡ Đang dùng mẫu sẵn — muốn <b>AI tự nhìn ảnh viết</b> hãy nhập key miễn phí ở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color:#2563eb;">Google AI Studio</a> vào nút ⚙️ Cài đặt';
       } catch (err) {
         showToast(err.message);
       } finally {
