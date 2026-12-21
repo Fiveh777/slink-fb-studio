@@ -283,8 +283,22 @@
 
     async function loadBlog() {
       try {
-        const res = await fetch("/api/posts");
-        const data = await res.json();
+        const [postsRes, settingsRes] = await Promise.all([
+          fetch("/api/posts"),
+          fetch("/api/settings").catch(() => null),
+        ]);
+        if (settingsRes && settingsRes.ok) {
+          const sData = await settingsRes.json();
+          if (sData.ok && sData.settings) {
+            const name = sData.settings.siteName || "Style Journal";
+            document.title = `${name} — Editorial & Visual Galleries`;
+            document.querySelector(".logo").textContent = name;
+            if (sData.settings.siteTagline) {
+              document.querySelector(".hero-banner p").textContent = sData.settings.siteTagline;
+            }
+          }
+        }
+        const data = await postsRes.json();
         const posts = (data && data.posts) || [];
         if (!posts.length) {
           document.getElementById("emptyWrap").style.display = "block";

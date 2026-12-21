@@ -324,14 +324,46 @@
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
         <a class="btn btn-success btn-sm" href="/" target="_blank">🌐 Xem Trang Blog</a>
-        <button class="btn btn-light btn-sm" id="toggleSettingsBtn">⚙️ Cài đặt &amp; AI</button>
+        <button class="btn btn-primary btn-sm" id="toggleBannerBtn">💰 Gắn Mã Banner</button>
+        <button class="btn btn-light btn-sm" id="toggleSettingsBtn">⚙️ Cài đặt AI</button>
       </div>
     </div>
   </header>
 
   <div class="container">
     <div class="safe-note">
-      ✅ <strong>Chế độ Blog / Gallery thật (An toàn cho Facebook):</strong> Đã tắt hoàn toàn Auto-redirect. Mỗi link <code>/p/...</code> mở ra bài viết Blog có đầy đủ bộ ảnh thật, bài viết biên tập, trang Privacy/Terms và nút bấm đối tác tùy chọn (chỉ mở khi người xem tự bấm).
+      ✅ <strong>Chế độ Blog Banner + Slideshow (Chuẩn sạch cho Facebook):</strong> Mỗi bài nhiều ảnh tự chia thành <strong>Slideshow (Photo 1/4 → Next Photo)</strong> giúp nhân 3–4 lần lượt xem Banner. Bấm nút <strong>💰 Gắn Mã Banner</strong> ở góc trên để dán mã Banner (Slink / AdSense / Adsterra Native) 1 lần áp dụng cho toàn bộ bài viết!
+    </div>
+
+    <div id="bannerPanel" class="card settings-panel">
+      <h2>💰 Cài đặt Tên Blog &amp; Mã Banner Quảng Cáo (áp dụng toàn bộ Blog)</h2>
+      <div class="row">
+        <div>
+          <label for="siteNameInput">Tên Blog (hiển thị trên đầu trang)</label>
+          <input type="text" id="siteNameInput" placeholder="Style Journal / Vintage Muscle Journal..." />
+        </div>
+        <div>
+          <label for="siteTaglineInput">Dòng mô tả ngắn dưới tên Blog</label>
+          <input type="text" id="siteTaglineInput" placeholder="Curated galleries & daily stories..." />
+        </div>
+      </div>
+
+      <label for="adHeadInput">Mã &lt;head&gt; chung (tùy chọn — dùng cho Google AdSense / Google Analytics)</label>
+      <textarea id="adHeadInput" style="min-height:60px;font-family:monospace;font-size:12.5px;" placeholder="<script async src=&quot;...&quot;></script>"></textarea>
+
+      <label for="adTopInput">Vị trí 1: Mã Banner ĐẦU BÀI (dưới tiêu đề — khuyên dùng Banner ngang 728×90 / 320×100 / Responsive)</label>
+      <textarea id="adTopInput" style="min-height:70px;font-family:monospace;font-size:12.5px;" placeholder="Dán mã HTML/JS Banner của Slink, AdSense, Adsterra Banner... (để trống nếu chưa gắn)"></textarea>
+
+      <label for="adMidInput">Vị trí 2: Mã Banner GIỮA BÀI (dưới nút Next Photo — tách thoáng 26px tránh bấm nhầm)</label>
+      <textarea id="adMidInput" style="min-height:70px;font-family:monospace;font-size:12.5px;" placeholder="Dán mã HTML/JS Banner 300×250 hoặc Responsive..."></textarea>
+
+      <label for="adBottomInput">Vị trí 3: Mã Banner / Native Ads CUỐI BÀI (trước mục Bài viết liên quan)</label>
+      <textarea id="adBottomInput" style="min-height:70px;font-family:monospace;font-size:12.5px;" placeholder="Dán mã Native Ads hoặc Banner cuối bài..."></textarea>
+
+      <div class="actions">
+        <button class="btn btn-success" id="saveBannerBtn">💾 Lưu Cấu Hình Banner &amp; Tên Blog</button>
+        <span class="muted" style="align-self:center;">Chỉ nên gắn Banner hiển thị sạch / Native Ads, tránh mã Pop-under hay Auto-redirect.</span>
+      </div>
     </div>
 
     <div id="settingsPanel" class="card settings-panel">
@@ -822,6 +854,53 @@
       const p = $("settingsPanel");
       p.style.display = p.style.display === "block" ? "none" : "block";
     });
+    $("toggleBannerBtn").addEventListener("click", () => {
+      const p = $("bannerPanel");
+      p.style.display = p.style.display === "block" ? "none" : "block";
+    });
+    $("saveBannerBtn").addEventListener("click", async () => {
+      const btn = $("saveBannerBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Đang lưu...";
+      try {
+        const res = await fetch("/api/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            siteName: $("siteNameInput").value.trim(),
+            siteTagline: $("siteTaglineInput").value.trim(),
+            adHeadScript: $("adHeadInput").value.trim(),
+            adTop: $("adTopInput").value.trim(),
+            adMid: $("adMidInput").value.trim(),
+            adBottom: $("adBottomInput").value.trim(),
+          }),
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Không lưu được");
+        showToast("✅ Đã lưu mã Banner & Tên Blog!");
+        $("bannerPanel").style.display = "none";
+      } catch (err) {
+        showToast("Lỗi: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "💾 Lưu Cấu Hình Banner & Tên Blog";
+      }
+    });
+
+    async function loadBannerSettings() {
+      try {
+        const res = await fetch("/api/settings");
+        const data = await res.json();
+        if (data.ok && data.settings) {
+          $("siteNameInput").value = data.settings.siteName || "Style Journal";
+          $("siteTaglineInput").value = data.settings.siteTagline || "";
+          $("adHeadInput").value = data.settings.adHeadScript || "";
+          $("adTopInput").value = data.settings.adTop || "";
+          $("adMidInput").value = data.settings.adMid || "";
+          $("adBottomInput").value = data.settings.adBottom || "";
+        }
+      } catch {}
+    }
     $("saveSettingsBtn").addEventListener("click", () => {
       state.defaultTarget = $("defaultTargetInput").value.trim();
       state.commentPrefix = $("defaultCommentPrefix").value.trim() || "Full gallery & style notes here:";
@@ -1017,6 +1096,7 @@
 
     $("refreshBtn").addEventListener("click", loadPosts);
     loadPosts();
+    loadBannerSettings();
   </script>
 </body>
 </html>

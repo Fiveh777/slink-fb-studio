@@ -1,4 +1,4 @@
-const { getPost, listPosts } = require("../lib/store");
+const { getPost, listPosts, getSettings } = require("../lib/store");
 
 function escapeHtml(str = "") {
   return String(str)
@@ -38,6 +38,16 @@ function renderParagraphs(text = "") {
     .join("\n");
 }
 
+function renderAdSlot(code = "", slotClass = "") {
+  const clean = String(code || "").trim();
+  if (!clean) return "";
+  return `
+    <div class="ad-slot ${slotClass}">
+      <div class="ad-label">Advertisement</div>
+      <div class="ad-inner">${clean}</div>
+    </div>`;
+}
+
 module.exports = async (req, res) => {
   const id = req.query && req.query.id ? String(req.query.id) : "";
   const host = req.headers["x-forwarded-host"] || req.headers.host || "localhost:3000";
@@ -48,13 +58,20 @@ module.exports = async (req, res) => {
 
   let post = null;
   let related = [];
+  let settings = { siteName: "Style Journal", adHeadScript: "", adTop: "", adMid: "", adBottom: "" };
+
   try {
-    if (id && id !== "go") {
-      post = await getPost(id);
-    }
-    const all = await listPosts();
-    related = all.filter((p) => p && p.id !== id).slice(0, 4);
+    const [fetchedPost, allPosts, fetchedSettings] = await Promise.all([
+      id && id !== "go" ? getPost(id) : Promise.resolve(null),
+      listPosts(),
+      getSettings(),
+    ]);
+    post = fetchedPost;
+    related = (allPosts || []).filter((p) => p && p.id !== id).slice(0, 4);
+    if (fetchedSettings) settings = fetchedSettings;
   } catch {}
+
+  const siteName = settings.siteName || "Style Journal";
 
   if (!post) {
     res.setHeader("Content-Type", "text/html; charset=utf-8");
@@ -63,7 +80,7 @@ module.exports = async (req, res) => {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Article Not Found — Style Journal</title>
+  <title>Article Not Found — ${escapeHtml(siteName)}</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; display:flex; align-items:center; justify-content:center; min-height:100vh; margin:0; background:#fafafa; color:#111827; text-align:center; padding:24px; }
     a { display:inline-block; margin-top:16px; padding:10px 20px; background:#111827; color:#fff; text-decoration:none; border-radius:999px; font-weight:600; }
@@ -72,21 +89,21 @@ module.exports = async (req, res) => {
 <body>
   <div>
     <h1>Article Not Found</h1>
-    <p>The lookbook article you are looking for may have been moved or removed.</p>
-    <a href="/">← Back to Style Journal</a>
+    <p>The article you are looking for may have been moved or removed.</p>
+    <a href="/">← Back to ${escapeHtml(siteName)}</a>
   </div>
 </body>
 </html>`);
   }
 
-  const title = post.title || "Style & Lookbook Spotlight";
+  const title = post.title || "Editorial Spotlight";
   const description =
     post.description ||
     post.caption ||
-    "Explore the full lookbook gallery and editorial style notes.";
+    "Explore the full photo gallery and editorial highlights.";
   const category = post.category || "Style & Lookbook";
   const target = post.target && /^https?:\/\//i.test(post.target) ? post.target : "";
-  const ctaLabel = post.ctaLabel || "Explore More Details & Partner Link →";
+  const ctaLabel = post.ctaLabel || "Explore More Details →";
 
   let coverImage = post.image || "";
   if (coverImage && coverImage.startsWith("/")) {
@@ -97,6 +114,13 @@ module.exports = async (req, res) => {
     .filter(Boolean)
     .map((u) => (u.startsWith("/") ? `${baseUrl}${u}` : u));
 
+  const totalPages = Math.max(1, gallery.length);
+  const requestedPage = parseInt((req.query && req.query.page) || "1", 10);
+  const currentPage = Number.isFinite(requestedPage)
+    ? Math.min(Math.max(requestedPage, 1), totalPages)
+    : 1;
+  const currentImg = gallery[currentPage - 1] || coverImage;
+
   const pageUrl = `${baseUrl}/p/${encodeURIComponent(post.id)}`;
   const imgType = guessImageType(coverImage);
   const imgWidth = post.width || 1200;
@@ -105,64 +129,61 @@ module.exports = async (req, res) => {
   const defaultBody =
     post.articleBody ||
     [
-      post.caption || `Take a closer look at "${title}" — curated for our daily fashion and celebrity style lookbook.`,
-      "From silhouette details to color balance and styling inspiration, this gallery highlights the standout angles that make this look timeless and effortless to wear.",
+      post.caption || `Take a closer look at "${title}" — curated for our daily editorial gallery.`,
+      "Browse through every photo in this showcase using the gallery controls below to see each angle and styling detail up close.",
     ].join("\n\n");
 
-  const midCtaHtml = target
-    ? `
-      <div class="mid-cta">
-        <div class="mid-cta-text">
-          <span class="mid-badge">Editor's Pick • Partner</span>
-          <strong>Love this style? Explore full details &amp; matching looks.</strong>
+  const nextPost = related[0] || null;
+  let pagerHtml = "";
+  if (totalPages > 1) {
+    const prevHref = currentPage > 1 ? `/p/${encodeURIComponent(post.id)}?page=${currentPage - 1}` : "";
+    const nextHref =
+      currentPage < totalPages
+        ? `/p/${encodeURIComponent(post.id)}?page=${currentPage + 1}`
+        : nextPost
+          ? `/p/${encodeURIComponent(nextPost.id)}`
+          : "";
+    const nextText =
+      currentPage < totalPages
+        ? `Next Photo (${currentPage + 1}/${totalPages}) →`
+        : nextPost
+          ? `Next Story →`
+          : "";
+
+    const dots = Array.from({ length: totalPages }, (_, i) => {
+      const pNum = i + 1;
+      return `<a class="dot ${pNum === currentPage ? "active" : ""}" href="/p/${encodeURIComponent(post.id)}?page=${pNum}">${pNum}</a>`;
+    }).join("");
+
+    pagerHtml = `
+      <div class="pager">
+        <div class="pager-top">
+          <span class="pager-count">Photo ${currentPage} of ${totalPages}</span>
+          <div class="pager-dots">${dots}</div>
         </div>
-        <a class="mid-btn" href="${escapeHtml(target)}" target="_blank" rel="noopener noreferrer sponsored">
-          ${escapeHtml(ctaLabel)}
-        </a>
-      </div>`
-    : "";
+        <div class="pager-btns">
+          ${prevHref ? `<a class="pg-btn pg-prev" href="${prevHref}">← Previous</a>` : `<span class="pg-btn pg-disabled">← Previous</span>`}
+          ${nextHref ? `<a class="pg-btn pg-next" href="${nextHref}">${nextText}</a>` : ""}
+        </div>
+      </div>`;
+  }
 
-  const galleryHtml = gallery
-    .map(
-      (imgUrl, idx) => `
-      <figure class="gallery-item">
-        <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(title)} — Look ${idx + 1}" loading="${idx === 0 ? "eager" : "lazy"}" />
-        <figcaption>Look #${idx + 1} — ${escapeHtml(title)}</figcaption>
-      </figure>${idx === 0 && gallery.length > 1 ? midCtaHtml : ""}`
-    )
-    .join("\n");
-
-  const ctaHtml = target
+  const partnerHtml = target
     ? `
       <div class="partner-box">
-        <div class="partner-tag">✨ Editor's Pick • Sponsored Partner</div>
-        <h3 class="partner-heading">Want the Full Details Behind This Look?</h3>
-        <p class="partner-note">Discover curated matching pieces, extended gallery highlights, and today's featured partner offers.</p>
+        <div class="partner-tag">Featured Partner</div>
+        <p class="partner-note">Discover additional details and curated partner offers related to this story.</p>
         <a class="cta-btn" href="${escapeHtml(target)}" target="_blank" rel="noopener noreferrer sponsored">
           ${escapeHtml(ctaLabel)}
         </a>
-        <div class="disclosure">Opens in a new tab • Sponsored partner link</div>
-      </div>`
-    : "";
-
-  const stickyBarHtml = target
-    ? `
-      <div class="sticky-cta" id="stickyCta">
-        <div class="sticky-cta-inner">
-          <div class="sticky-info">
-            <span class="sticky-sub">Editor's Pick • Partner</span>
-            <div class="sticky-title">${escapeHtml(title)}</div>
-          </div>
-          <a class="sticky-btn" href="${escapeHtml(target)}" target="_blank" rel="noopener noreferrer sponsored">Open →</a>
-          <button type="button" class="sticky-close" onclick="document.getElementById('stickyCta').remove()" aria-label="Close">✕</button>
-        </div>
+        <div class="disclosure">Sponsored partner link • Opens in a new tab</div>
       </div>`
     : "";
 
   const relatedHtml = related.length
     ? `
       <section class="related">
-        <h2>More from Style Journal</h2>
+        <h2>More from ${escapeHtml(siteName)}</h2>
         <div class="related-grid">
           ${related
             .map(
@@ -170,7 +191,7 @@ module.exports = async (req, res) => {
             <a class="rel-card" href="/p/${encodeURIComponent(r.id)}">
               <img src="${escapeHtml(r.image || "")}" alt="${escapeHtml(r.title)}" loading="lazy" />
               <div class="rel-body">
-                <span class="rel-cat">${escapeHtml(r.category || "Style")}</span>
+                <span class="rel-cat">${escapeHtml(r.category || "Editorial")}</span>
                 <h3>${escapeHtml(r.title)}</h3>
               </div>
             </a>`
@@ -193,8 +214,9 @@ module.exports = async (req, res) => {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${escapeHtml(title)} — Style Journal</title>
+  <title>${escapeHtml(title)}${totalPages > 1 ? ` (${currentPage}/${totalPages})` : ""} — ${escapeHtml(siteName)}</title>
   <meta name="description" content="${escapeHtml(description)}" />
+  <link rel="canonical" href="${escapeHtml(pageUrl)}" />
   <meta property="og:title" content="${escapeHtml(title)}" />
   <meta property="og:description" content="${escapeHtml(description)}" />
   <meta property="og:url" content="${escapeHtml(pageUrl)}" />
@@ -212,6 +234,7 @@ module.exports = async (req, res) => {
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${escapeHtml(title)}" />
   <meta name="twitter:description" content="${escapeHtml(description)}" />
+  ${settings.adHeadScript || ""}
   <style>
     :root {
       --bg: #ffffff;
@@ -231,7 +254,7 @@ module.exports = async (req, res) => {
     }
     .nav {
       border-bottom: 1px solid var(--border);
-      background: rgba(255,255,255,0.95);
+      background: rgba(255,255,255,0.96);
       backdrop-filter: blur(8px);
       position: sticky;
       top: 0;
@@ -260,7 +283,7 @@ module.exports = async (req, res) => {
 
     main {
       max-width: 780px;
-      margin: 28px auto 56px;
+      margin: 24px auto 56px;
       padding: 0 18px;
     }
     .meta-top {
@@ -284,196 +307,155 @@ module.exports = async (req, res) => {
     }
     h1 {
       font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(26px, 4.5vw, 38px);
+      font-size: clamp(25px, 4.5vw, 36px);
       line-height: 1.25;
-      margin: 0 0 18px;
+      margin: 0 0 16px;
       letter-spacing: -0.02em;
     }
     .editorial {
       font-size: 16.5px;
       color: #1e293b;
-      margin-bottom: 24px;
+      margin: 18px 0 22px;
     }
-    .editorial p { margin: 0 0 16px; }
+    .editorial p { margin: 0 0 14px; }
 
-    .gallery {
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-      margin: 24px 0 30px;
+    /* Banner slots với khoảng đệm thoáng chuẩn AdSense/Meta */
+    .ad-slot {
+      margin: 26px 0;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      text-align: center;
+      overflow: hidden;
     }
-    .gallery-item {
-      margin: 0;
+    .ad-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      margin-bottom: 8px;
+    }
+    .ad-inner {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 50px;
+    }
+
+    .gallery-stage {
+      margin: 18px 0 20px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       overflow: hidden;
     }
-    .gallery-item img {
+    .gallery-stage img {
       width: 100%;
       height: auto;
       display: block;
     }
-    .gallery-item figcaption {
+    .gallery-stage figcaption {
       padding: 10px 14px;
       font-size: 13px;
       color: var(--muted);
       text-align: center;
     }
 
-    .mid-cta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 16px 18px;
-      background: linear-gradient(135deg, #fff1f2 0%, #eff6ff 100%);
-      border: 1px solid #fecdd3;
+    /* Slideshow Pagination */
+    .pager {
+      margin: 20px 0 28px;
+      padding: 16px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
       border-radius: 14px;
+    }
+    .pager-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
       flex-wrap: wrap;
     }
-    .mid-cta-text { flex: 1; min-width: 200px; }
-    .mid-badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #be123c;
-      margin-bottom: 3px;
-    }
-    .mid-cta-text strong { display: block; font-size: 15px; color: #0f172a; line-height: 1.35; }
-    .mid-btn {
-      display: inline-block;
-      background: #e11d48;
-      color: #fff;
-      padding: 11px 18px;
+    .pager-count { font-size: 13px; font-weight: 700; color: #334155; }
+    .pager-dots { display: flex; gap: 6px; }
+    .dot {
+      width: 28px;
+      height: 28px;
       border-radius: 999px;
-      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
       font-weight: 700;
-      font-size: 14px;
-      white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.25);
+      text-decoration: none;
+      background: #e2e8f0;
+      color: #334155;
     }
-    .mid-btn:hover { background: #be123c; }
+    .dot.active { background: #0f172a; color: #fff; }
+    .pager-btns {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 10px;
+    }
+    .pg-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 16px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      text-align: center;
+    }
+    .pg-prev { background: #e2e8f0; color: #0f172a; }
+    .pg-next { background: #2563eb; color: #ffffff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); }
+    .pg-next:hover { background: #1d4ed8; }
+    .pg-disabled { background: #f1f5f9; color: #cbd5e1; cursor: default; }
 
     .partner-box {
-      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
-      color: #ffffff;
-      border-radius: 18px;
-      padding: 28px 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
       text-align: center;
-      margin: 28px 0;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      margin: 26px 0;
     }
     .partner-tag {
-      display: inline-block;
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: #fda4af;
-      background: rgba(255, 255, 255, 0.08);
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 10px;
+      color: var(--muted);
+      margin-bottom: 6px;
     }
-    .partner-heading {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 22px;
-      line-height: 1.3;
-      margin: 0 0 8px;
-      color: #ffffff;
-    }
-    .partner-note { margin: 0 0 18px; font-size: 14.5px; color: #cbd5e1; max-width: 520px; margin-left: auto; margin-right: auto; }
+    .partner-note { margin: 0 0 14px; font-size: 14.5px; color: #334155; }
     .cta-btn {
       display: inline-block;
-      background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+      background: #0f172a;
       color: #ffffff;
-      padding: 14px 28px;
+      padding: 12px 24px;
       border-radius: 999px;
       text-decoration: none;
       font-weight: 700;
-      font-size: 15.5px;
-      box-shadow: 0 6px 18px rgba(244, 63, 94, 0.35);
-      transition: transform 0.15s, opacity 0.15s;
+      font-size: 14.5px;
     }
-    .cta-btn:hover { transform: translateY(-1px); opacity: 0.95; }
-    .disclosure {
-      margin-top: 12px;
-      font-size: 12px;
-      color: #94a3b8;
-    }
-
-    .sticky-cta {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(15, 23, 42, 0.96);
-      backdrop-filter: blur(8px);
-      color: #fff;
-      padding: 10px 14px;
-      z-index: 50;
-      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.18);
-    }
-    .sticky-cta-inner {
-      max-width: 780px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .sticky-info { flex: 1; min-width: 0; }
-    .sticky-sub { display: block; font-size: 10.5px; color: #fda4af; text-transform: uppercase; font-weight: 700; }
-    .sticky-title { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .sticky-btn {
-      background: #f43f5e;
-      color: #fff;
-      padding: 8px 16px;
-      border-radius: 999px;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .sticky-close {
-      background: transparent;
-      border: none;
-      color: #94a3b8;
-      font-size: 16px;
-      cursor: pointer;
-      padding: 4px 6px;
-    }
-    body { padding-bottom: 64px; }
+    .disclosure { margin-top: 8px; font-size: 12px; color: #94a3b8; }
 
     .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
-    .tag {
-      font-size: 12.5px;
-      color: #475569;
-      background: #f1f5f9;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
+    .tag { font-size: 12.5px; color: #475569; background: #f1f5f9; padding: 4px 10px; border-radius: 999px; }
 
     .related {
-      margin-top: 44px;
-      padding-top: 28px;
+      margin-top: 40px;
+      padding-top: 26px;
       border-top: 1px solid var(--border);
     }
-    .related h2 {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 22px;
-      margin: 0 0 16px;
-    }
-    .related-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-    }
-    @media (max-width: 600px) {
-      .related-grid { grid-template-columns: 1fr; }
-    }
+    .related h2 { font-family: Georgia, "Times New Roman", serif; font-size: 22px; margin: 0 0 16px; }
+    .related-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    @media (max-width: 600px) { .related-grid { grid-template-columns: 1fr; } }
     .rel-card {
       text-decoration: none;
       color: inherit;
@@ -482,16 +464,8 @@ module.exports = async (req, res) => {
       overflow: hidden;
       background: #fff;
       display: block;
-      transition: transform 0.15s;
     }
-    .rel-card:hover { transform: translateY(-2px); }
-    .rel-card img {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-      display: block;
-      background: #e2e8f0;
-    }
+    .rel-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #e2e8f0; }
     .rel-body { padding: 12px; }
     .rel-cat { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
     .rel-body h3 { margin: 4px 0 0; font-size: 15px; line-height: 1.35; }
@@ -504,21 +478,14 @@ module.exports = async (req, res) => {
       font-size: 13px;
       color: var(--muted);
     }
-    .footer-links {
-      display: flex;
-      justify-content: center;
-      gap: 18px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
+    .footer-links { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-bottom: 10px; }
     .footer-links a { color: #475569; text-decoration: none; }
-    .footer-links a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
   <header class="nav">
     <div class="nav-inner">
-      <a class="logo" href="/">Style Journal</a>
+      <a class="logo" href="/">${escapeHtml(siteName)}</a>
       <nav class="nav-links">
         <a href="/">Home</a>
         <a href="/about">About</a>
@@ -533,21 +500,30 @@ module.exports = async (req, res) => {
       <div class="meta-top">
         <span class="cat-pill">${escapeHtml(category)}</span>
         <span>${escapeHtml(formatDate(post.createdAt))}</span>
-        <span>• ${gallery.length} ${gallery.length > 1 ? "Photos" : "Photo"}</span>
+        <span>• ${totalPages} ${totalPages > 1 ? "Photos" : "Photo"}</span>
       </div>
 
       <h1>${escapeHtml(title)}</h1>
+
+      ${renderAdSlot(settings.adTop, "ad-top")}
+
+      <figure class="gallery-stage">
+        <img src="${escapeHtml(currentImg)}" alt="${escapeHtml(title)} — Photo ${currentPage}" />
+        <figcaption>Photo ${currentPage} of ${totalPages} — ${escapeHtml(title)}</figcaption>
+      </figure>
+
+      ${pagerHtml}
+
+      ${renderAdSlot(settings.adMid, "ad-mid")}
 
       <div class="editorial">
         ${renderParagraphs(defaultBody)}
       </div>
 
-      <div class="gallery">
-        ${galleryHtml}
-      </div>
-
-      ${ctaHtml}
+      ${partnerHtml}
       ${tagsHtml}
+
+      ${renderAdSlot(settings.adBottom, "ad-bottom")}
     </article>
 
     ${relatedHtml}
@@ -561,9 +537,8 @@ module.exports = async (req, res) => {
       <a href="/terms">Terms of Use</a>
       <a href="/contact">Contact</a>
     </div>
-    <div>© ${new Date().getFullYear()} Style Journal. All editorial photos and lookbook stories are curated for fashion inspiration.</div>
+    <div>© ${new Date().getFullYear()} ${escapeHtml(siteName)}. Curated editorial stories and visual galleries.</div>
   </footer>
-  ${stickyBarHtml}
 </body>
 </html>`;
 

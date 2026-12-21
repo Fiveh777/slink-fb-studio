@@ -6,6 +6,7 @@ const { URL } = require("url");
 const postsHandler = require("./api/posts");
 const articleHandler = require("./api/p");
 const captionHandler = require("./api/caption");
+const settingsHandler = require("./api/settings");
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, "public");
@@ -58,6 +59,9 @@ const server = http.createServer(async (req, res) => {
 
   if (pathname === "/api/posts") {
     return postsHandler(req, res);
+  }
+  if (pathname === "/api/settings") {
+    return settingsHandler(req, res);
   }
   if (pathname === "/api/caption") {
     return captionHandler(req, res);
