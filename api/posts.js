@@ -15,8 +15,8 @@ async function readJsonBody(req) {
     let raw = "";
     req.on("data", (chunk) => {
       raw += chunk;
-      if (raw.length > 8 * 1024 * 1024) {
-        reject(new Error("Dữ liệu quá lớn (tối đa 8MB)."));
+      if (raw.length > 10 * 1024 * 1024) {
+        reject(new Error("Dữ liệu quá lớn (tối đa 10MB)."));
       }
     });
     req.on("end", () => {
@@ -47,19 +47,27 @@ module.exports = async (req, res) => {
 
     if (req.method === "POST") {
       const body = await readJsonBody(req);
-      const title = String(body.title || "Full Details & Link Right Here").trim();
+      const title = String(body.title || "Style & Lookbook Spotlight").trim();
       const description = String(
-        body.description || "Tap to view full details and link."
-      ).trim();
+        body.description || body.caption || "Explore the full lookbook gallery and styling highlights."
+      )
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 180);
       const caption = String(body.caption || "").trim();
       const hashtags = String(body.hashtags || "").trim();
+      const articleBody = String(body.articleBody || "").trim();
+      const category = String(body.category || "Style & Lookbook").trim();
+      const ctaLabel = String(body.ctaLabel || "Explore More Details & Partner Link →").trim();
       const commentPrefix = String(
-        body.commentPrefix || "Full details & link right here:"
+        body.commentPrefix || "Full gallery & style notes here:"
       ).trim();
-      const target = String(body.target || DEFAULT_TARGET).trim() || DEFAULT_TARGET;
+      const target = String(body.target || "").trim();
 
-      if (!/^https?:\/\//i.test(target)) {
-        return res.status(400).json({ ok: false, error: "Link đích phải bắt đầu bằng http:// hoặc https://" });
+      if (target && !/^https?:\/\//i.test(target)) {
+        return res
+          .status(400)
+          .json({ ok: false, error: "Link nút bấm phải bắt đầu bằng http:// hoặc https://" });
       }
 
       const id = generateId(body.slug || title);
@@ -68,11 +76,20 @@ module.exports = async (req, res) => {
       if (body.imageDataUrl) {
         image = await saveImageFromDataUrl(id, body.imageDataUrl);
       } else if (image && /^https?:\/\//i.test(image)) {
-        // Tự động tải ảnh từ URL (đặc biệt là fbcdn.net) về lưu trên Vercel Blob để Facebook hiển thị được og:image
         try {
           image = await saveImageFromUrl(id, image);
-        } catch {
-          // Nếu không tải được thì giữ nguyên URL gốc
+        } catch {}
+      }
+
+      // Lưu thêm các ảnh riêng lẻ trong thư viện ảnh bài blog (tối đa 4 ảnh)
+      const gallery = [];
+      if (Array.isArray(body.galleryDataUrls)) {
+        const items = body.galleryDataUrls.filter(Boolean).slice(0, 4);
+        for (let i = 0; i < items.length; i++) {
+          try {
+            const savedUrl = await saveImageFromDataUrl(`${id}-g${i + 1}`, items[i]);
+            gallery.push(savedUrl);
+          } catch {}
         }
       }
 
@@ -82,11 +99,15 @@ module.exports = async (req, res) => {
         description,
         caption,
         hashtags,
+        articleBody,
+        category,
+        ctaLabel,
         commentPrefix,
         target,
         image,
+        gallery,
         width: Number(body.width) || 1200,
-        height: Number(body.height) || 1200,
+        height: Number(body.height) || 630,
         hideTitle: Boolean(body.hideTitle),
         createdAt: Date.now(),
       };

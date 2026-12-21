@@ -4,11 +4,20 @@ const path = require("path");
 const { URL } = require("url");
 
 const postsHandler = require("./api/posts");
-const redirectHandler = require("./api/p");
+const articleHandler = require("./api/p");
 const captionHandler = require("./api/caption");
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, "public");
+
+const CLEAN_HTML_ROUTES = {
+  "/": "index.html",
+  "/admin": "admin.html",
+  "/about": "about.html",
+  "/privacy": "privacy.html",
+  "/terms": "terms.html",
+  "/contact": "contact.html",
+};
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -54,15 +63,15 @@ const server = http.createServer(async (req, res) => {
     return captionHandler(req, res);
   }
   if (pathname === "/api/p") {
-    return redirectHandler(req, res);
+    return articleHandler(req, res);
   }
   if (pathname.startsWith("/p/")) {
     req.query.id = decodeURIComponent(pathname.slice(3));
-    return redirectHandler(req, res);
+    return articleHandler(req, res);
   }
 
-  // Serve static files from /public
-  let filePath = path.join(PUBLIC_DIR, pathname === "/" ? "index.html" : pathname);
+  const mapped = CLEAN_HTML_ROUTES[pathname] || pathname;
+  let filePath = path.join(PUBLIC_DIR, mapped);
   if (!filePath.startsWith(PUBLIC_DIR)) {
     res.statusCode = 403;
     return res.end("Forbidden");
@@ -78,5 +87,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`Slink FB Studio đang chạy tại: http://localhost:${PORT}`);
+  console.log(`Style Journal Blog đang chạy tại: http://localhost:${PORT} (Admin: http://localhost:${PORT}/admin)`);
 });

@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Studio — Style Journal Blog</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 15px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      color: #e2e8f0;
+    }
+    .badge.ok { background: rgba(22, 163, 74, 0.25); color: #86efac; }
+    .badge.warn { background: rgba(234, 179, 8, 0.25); color: #fde047; }
+
+    .container {
+      max-width: 1180px;
+      margin: 22px auto 48px;
+      padding: 0 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 12px 0 6px;
+      color: #334155;
+    }
+    input[type="text"],
+    input[type="url"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    textarea { resize: vertical; min-height: 78px; }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.2);
+      border-color: var(--primary);
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .mode-tab {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mode-tab.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .dropzone {
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      background: #f8fafc;
+      transition: 0.15s;
+    }
+    .dropzone:hover, .dropzone.drag {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+    .dropzone input[type="file"] { display: none; }
+
+    .collage-slots {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .slot {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #f8fafc;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #64748b;
+      text-align: center;
+      padding: 4px;
+    }
+    .slot img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+    .slot-label {
+      position: absolute;
+      bottom: 4px;
+      left: 4px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+      z-index: 2;
+    }
+
+    .preview-wrap {
+      margin-top: 12px;
+      display: none;
+      position: relative;
+    }
+    .preview-wrap img {
+      width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #0f172a;
+    }
+    .remove-img {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(15, 23, 42, 0.8);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.15s;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-dark { background: #0f172a; color: #fff; }
+    .btn-light { background: #e2e8f0; color: #0f172a; }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .btn-sm { padding: 7px 10px; font-size: 12.5px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .settings-panel { display: none; margin-bottom: 18px; }
+
+    .safe-note {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .result-box { border: 2px solid #16a34a; background: #f0fdf4; display: none; }
+    .copy-block {
+      background: #fff;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .copy-block pre {
+      margin: 6px 0 10px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: inherit;
+      font-size: 13.5px;
+      background: #f8fafc;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    .step-label { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #15803d; }
+
+    .post-item {
+      display: flex;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+      align-items: flex-start;
+    }
+    .post-item img {
+      width: 84px;
+      height: 54px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #e2e8f0;
+      flex-shrink: 0;
+    }
+    .post-meta { flex: 1; min-width: 0; }
+    .post-title { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+    .post-url { font-size: 12.5px; color: var(--primary); word-break: break-all; margin-bottom: 6px; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: 0.2s;
+      pointer-events: none;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Style Journal — Admin Studio</h1>
+        <span id="storageBadge" class="badge">Đang kiểm tra...</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a class="btn btn-success btn-sm" href="/" target="_blank">🌐 Xem Trang Blog</a>
+        <button class="btn btn-light btn-sm" id="toggleSettingsBtn">⚙️ Cài đặt &amp; AI</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="safe-note">
+      ✅ <strong>Chế độ Blog / Gallery thật (An toàn cho Facebook):</strong> Đã tắt hoàn toàn Auto-redirect. Mỗi link <code>/p/...</code> mở ra bài viết Blog có đầy đủ bộ ảnh thật, bài viết biên tập, trang Privacy/Terms và nút bấm đối tác tùy chọn (chỉ mở khi người xem tự bấm).
+    </div>
+
+    <div id="settingsPanel" class="card settings-panel">
+      <h2>⚙️ Cài đặt mặc định (lưu trên trình duyệt)</h2>
+      <div class="row">
+        <div>
+          <label for="defaultTargetInput">Link nút bấm Partner mặc định (tùy chọn)</label>
+          <input type="url" id="defaultTargetInput" placeholder="https://... (có thể để trống)" />
+        </div>
+        <div>
+          <label for="defaultCommentPrefix">Câu dẫn khi Copy Comment</label>
+          <input type="text" id="defaultCommentPrefix" placeholder="Full gallery & style notes here:" />
+        </div>
+      </div>
+      <div>
+        <label for="geminiKeyInput">Gemini API Key (AI tự nhìn ảnh viết tiêu đề, caption FB và 2 đoạn bài Blog)</label>
+        <input type="password" id="geminiKeyInput" placeholder="AIza..." />
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary btn-sm" id="saveSettingsBtn">💾 Lưu cài đặt</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>1. Chọn ảnh cho bài Blog &amp; Thư viện ảnh</h2>
+
+          <div class="mode-tabs">
+            <button type="button" class="mode-tab active" id="tabCollage">🧩 Bộ 4 ảnh (Gallery + Bìa ghép)</button>
+            <button type="button" class="mode-tab" id="tabSingle">🖼️ 1 Ảnh đơn</button>
+          </div>
+
+          <div id="collageMode">
+            <div class="dropzone" id="collageDropzone">
+              <input type="file" id="collageMultiInput" accept="image/*" multiple />
+              <div style="font-size:24px;margin-bottom:4px;">📸</div>
+              <div style="font-weight:600;">Chọn 4 ảnh, kéo thả, hoặc bấm <kbd style="background:#e2e8f0;padding:2px 6px;border-radius:5px;">Cmd+V</kbd> / <kbd style="background:#e2e8f0;padding:2px 6px;border-radius:5px;">Ctrl+V</kbd></div>
+              <div class="muted" style="margin-top:4px;">Cả 4 ảnh sẽ hiện đầy đủ bên trong bài Blog + tự tạo ảnh bìa chuẩn 1200×630 cho Facebook</div>
+            </div>
+
+            <div class="collage-slots" id="collageSlots">
+              <div class="slot" data-idx="0"><span class="slot-label">Ảnh 1</span><span>+ Chọn</span></div>
+              <div class="slot" data-idx="1"><span class="slot-label">Ảnh 2</span><span>+ Chọn</span></div>
+              <div class="slot" data-idx="2"><span class="slot-label">Ảnh 3</span><span>+ Chọn</span></div>
+              <div class="slot" data-idx="3"><span class="slot-label">Ảnh 4</span><span>+ Chọn</span></div>
+            </div>
+            <input type="file" id="collageSlotInput" accept="image/*" style="display:none;" />
+
+            <div class="row" style="margin-top:10px;">
+              <div>
+                <label for="collageLayoutSelect">Bố cục ảnh bìa (1200×630)</label>
+                <select id="collageLayoutSelect">
+                  <option value="portrait" selected>✨ Dọc không cắt (hợp ảnh người mẫu)</option>
+                  <option value="top-blur">📐 1 Trên + 3 Dưới (nền mờ)</option>
+                  <option value="top-cover">🖼️ 1 Trên + 3 Dưới (ảnh ngang)</option>
+                </select>
+              </div>
+              <div>
+                <label for="badgeTextInput">Nhãn trên ảnh 4 (nên để trống cho tự nhiên)</label>
+                <input type="text" id="badgeTextInput" value="" placeholder="VD: để trống hoặc 4 Photos" />
+              </div>
+            </div>
+
+            <div class="preview-wrap" id="collagePreviewWrap">
+              <img id="collagePreviewImg" alt="Cover Preview" />
+              <button type="button" class="remove-img" id="clearCollageBtn">✕ Xóa ảnh</button>
+            </div>
+          </div>
+
+          <div id="singleMode" style="display:none;">
+            <div class="dropzone" id="dropzone">
+              <input type="file" id="fileInput" accept="image/*" />
+              <div style="font-size:26px;margin-bottom:4px;">📸</div>
+              <div style="font-weight:600;">Chọn ảnh, kéo thả, hoặc bấm <kbd style="background:#e2e8f0;padding:2px 6px;border-radius:5px;">Cmd+V</kbd> / <kbd style="background:#e2e8f0;padding:2px 6px;border-radius:5px;">Ctrl+V</kbd></div>
+            </div>
+            <div class="preview-wrap" id="previewWrap">
+              <img id="previewImg" alt="Preview" />
+              <button type="button" class="remove-img" id="removeImgBtn">✕ Đổi ảnh</button>
+            </div>
+            <label for="imageUrlInput">Hoặc dán URL ảnh</label>
+            <input type="url" id="imageUrlInput" placeholder="https://..." />
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>2. Nội dung bài Blog &amp; Caption Facebook</h2>
+
+          <div class="row">
+            <div>
+              <label for="keywordInput">Chủ đề / Từ khóa (tùy chọn)</label>
+              <input type="text" id="keywordInput" placeholder="VD: red carpet gown, classic mustang, satin dress..." />
+            </div>
+            <div>
+              <label for="categoryInput">Chuyên mục Blog</label>
+              <input type="text" id="categoryInput" value="Style & Lookbook" placeholder="Style & Lookbook, Celebrity, Cars..." />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="styleSelect">Phong cách viết</label>
+              <select id="styleSelect">
+                <option value="aesthetic">✨ Editorial / Thời trang thanh lịch</option>
+                <option value="ab">💬 Chọn A hay B (kéo comment)</option>
+                <option value="glam">🔥 Glam &amp; Bold</option>
+                <option value="curious">👀 Tò mò / Lookbook</option>
+              </select>
+            </div>
+            <div>
+              <label for="langSelect">Ngôn ngữ</label>
+              <select id="langSelect">
+                <option value="en">Tiếng Anh (EN)</option>
+                <option value="vi">Tiếng Việt (VI)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn-dark" id="genCaptionBtn">✨ Tự sinh Bài Blog + Caption FB</button>
+            <span id="captionSourceHint" class="muted" style="align-self:center;"></span>
+          </div>
+
+          <label for="titleInput">Tiêu đề bài Blog (hiện trên Blog &amp; thẻ Facebook)</label>
+          <input type="text" id="titleInput" placeholder="Timeless Elegance: Inside This Evening Gown Lookbook ✨" />
+
+          <label for="articleBodyInput">Nội dung bài viết Blog (hiển thị khi người đọc vào bài)</label>
+          <textarea id="articleBodyInput" style="min-height:110px;" placeholder="2 đoạn viết ngắn về phong cách, màu sắc, điểm nhấn của bộ ảnh..."></textarea>
+
+          <label for="captionInput">Caption đăng Facebook</label>
+          <textarea id="captionInput" placeholder="Caption ngắn gọn, sạch để đăng lên Fanpage..."></textarea>
+
+          <label for="hashtagsInput">Hashtags</label>
+          <input type="text" id="hashtagsInput" placeholder="#Fashion #StyleInspo #Lookbook" />
+
+          <div class="row">
+            <div>
+              <label for="targetInput">Link nút Partner cuối bài (tùy chọn — bỏ trống nếu chỉ làm Blog sạch)</label>
+              <input type="url" id="targetInput" placeholder="https://... (chỉ mở khi người đọc tự bấm)" />
+            </div>
+            <div>
+              <label for="ctaLabelInput">Chữ trên nút bấm cuối bài</label>
+              <input type="text" id="ctaLabelInput" value="Explore More Details & Partner Link →" />
+            </div>
+          </div>
+
+          <div class="actions" style="margin-top:16px;">
+            <button type="button" class="btn btn-primary btn-block" id="createPostBtn">
+              🚀 Đăng bài lên Blog &amp; Sinh Link
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card result-box" id="resultBox">
+          <h2>✅ Đã đăng bài lên Blog!</h2>
+          <div class="copy-block">
+            <div class="step-label">Link bài viết Blog thật</div>
+            <pre id="resLinkText"></pre>
+            <div class="actions" style="margin-top:0;">
+              <button class="btn btn-dark btn-sm" id="copyResLinkBtn">🔗 Copy Link Blog</button>
+              <a class="btn btn-success btn-sm" id="resOpenLink" target="_blank" rel="noopener noreferrer">👁️ Xem bài Blog</a>
+              <a class="btn btn-light btn-sm" id="resDebugLink" target="_blank" rel="noopener noreferrer">🔍 FB Debugger</a>
+            </div>
+          </div>
+          <div class="copy-block">
+            <div class="step-label">Caption + Hashtags Facebook</div>
+            <pre id="resPostText"></pre>
+            <div class="actions" style="margin-top:0;">
+              <button class="btn btn-primary btn-sm" id="copyResPostBtn">📋 Copy Caption FB</button>
+              <button class="btn btn-light btn-sm" id="copyResCommentBtn">💬 Copy Comment kèm Link</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>📚 Bài viết trên Blog (<span id="postCount">0</span>)</span>
+            <button class="btn btn-light btn-sm" id="refreshBtn">↻ Tải lại</button>
+          </h2>
+          <div id="postsList"><div class="muted">Đang tải...</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Đã copy!</div>
+
+  <script>
+    const state = {
+      mode: "collage",
+      collageImages: [null, null, null, null],
+      collageDataUrls: [null, null, null, null],
+      activeSlotIdx: 0,
+      imageDataUrl: "",
+      storageMode: "local",
+      hasServerGeminiKey: false,
+      defaultTarget: localStorage.getItem("blog_target") || "",
+      commentPrefix: localStorage.getItem("blog_comment_prefix") || "Full gallery & style notes here:",
+      geminiKey: localStorage.getItem("slink_gemini_key") || "",
+      posts: [],
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 1800);
+    }
+
+    async function copyToClipboard(text, msg = "Đã copy!") {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(msg);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast(msg);
+      }
+    }
+
+    function compressImgEl(img, maxW = 900, quality = 0.8) {
+      let { width, height } = img;
+      if (width > maxW) {
+        height = Math.round((height * maxW) / width);
+        width = maxW;
+      }
+      const c = document.createElement("canvas");
+      c.width = width;
+      c.height = height;
+      c.getContext("2d").drawImage(img, 0, 0, width, height);
+      return c.toDataURL("image/jpeg", quality);
+    }
+
+    function loadImageElement(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => resolve({ img, src: compressImgEl(img, 900, 0.8) });
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function drawCover(ctx, img, x, y, w, h, verticalBias = 0.12) {
+      if (!img) {
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(x, y, w, h);
+        return;
+      }
+      const imgRatio = img.width / img.height;
+      const boxRatio = w / h;
+      let sx = 0, sy = 0, sw = img.width, sh = img.height;
+      if (imgRatio > boxRatio) {
+        sw = img.height * boxRatio;
+        sx = (img.width - sw) / 2;
+      } else {
+        sh = img.width / boxRatio;
+        sy = (img.height - sh) * verticalBias;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+    }
+
+    function drawContainBlurred(ctx, img, x, y, w, h) {
+      if (!img) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+      ctx.filter = "blur(18px) brightness(0.85)";
+      drawCover(ctx, img, x - 20, y - 20, w + 40, h + 40, 0.2);
+      ctx.filter = "none";
+      const scale = Math.min(w / img.width, h / img.height);
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+      ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+      ctx.restore();
+    }
+
+    function drawBadge(ctx, badge, x, y, w, h, fontSize = 72) {
+      if (!badge) return;
+      ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+      ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(badge, x + w / 2, y + h / 2 + 4);
+    }
+
+    function renderCollageCanvas() {
+      const filled = state.collageImages.filter(Boolean);
+      if (!filled.length) {
+        if (state.mode === "collage") state.imageDataUrl = "";
+        $("collagePreviewWrap").style.display = "none";
+        return;
+      }
+      const W = 1200, H = 630, gap = 6;
+      const layout = $("collageLayoutSelect").value;
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      const img0 = state.collageImages[0] || filled[0];
+      const img1 = state.collageImages[1] || filled[1 % filled.length];
+      const img2 = state.collageImages[2] || filled[2 % filled.length];
+      const img3 = state.collageImages[3] || filled[3 % filled.length];
+      const badge = $("badgeTextInput").value.trim();
+
+      if (layout === "portrait") {
+        const w1 = 460, w2 = 364, w3 = W - w1 - w2 - gap * 2, hHalf = (H - gap) / 2;
+        drawCover(ctx, img0, 0, 0, w1, H, 0.12);
+        drawCover(ctx, img1, w1 + gap, 0, w2, H, 0.12);
+        drawCover(ctx, img2, w1 + w2 + gap * 2, 0, w3, hHalf, 0.12);
+        drawCover(ctx, img3, w1 + w2 + gap * 2, hHalf + gap, w3, hHalf, 0.12);
+        drawBadge(ctx, badge, w1 + w2 + gap * 2, hHalf + gap, w3, hHalf, 74);
+      } else {
+        const topH = 384, botY = topH + gap, botH = H - botY, botW = (W - gap * 2) / 3;
+        if (layout === "top-blur") drawContainBlurred(ctx, img0, 0, 0, W, topH);
+        else drawCover(ctx, img0, 0, 0, W, topH, 0.12);
+        drawCover(ctx, img1, 0, botY, botW, botH, 0.12);
+        drawCover(ctx, img2, botW + gap, botY, botW, botH, 0.12);
+        drawCover(ctx, img3, (botW + gap) * 2, botY, botW, botH, 0.12);
+        drawBadge(ctx, badge, (botW + gap) * 2, botY, botW, botH, 68);
+      }
+
+      state.imageDataUrl = canvas.toDataURL("image/jpeg", 0.86);
+      $("collagePreviewImg").src = state.imageDataUrl;
+      $("collagePreviewWrap").style.display = "block";
+    }
+
+    function updateSlotUI(idx, src) {
+      const slot = document.querySelector(`.slot[data-idx="${idx}"]`);
+      if (!slot) return;
+      slot.innerHTML = src
+        ? `<img src="${src}" alt="" /><span class="slot-label">Ảnh ${idx + 1}</span>`
+        : `<span class="slot-label">Ảnh ${idx + 1}</span><span>+ Chọn</span>`;
+    }
+
+    async function handleCollageFiles(files) {
+      const imgs = Array.from(files).filter((f) => f.type.startsWith("image/")).slice(0, 4);
+      for (let i = 0; i < imgs.length; i++) {
+        const { img, src } = await loadImageElement(imgs[i]);
+        state.collageImages[i] = img;
+        state.collageDataUrls[i] = src;
+        updateSlotUI(i, src);
+      }
+      renderCollageCanvas();
+    }
+
+    $("tabCollage").addEventListener("click", () => {
+      state.mode = "collage";
+      $("tabCollage").classList.add("active");
+      $("tabSingle").classList.remove("active");
+      $("collageMode").style.display = "block";
+      $("singleMode").style.display = "none";
+      renderCollageCanvas();
+    });
+    $("tabSingle").addEventListener("click", () => {
+      state.mode = "single";
+      $("tabSingle").classList.add("active");
+      $("tabCollage").classList.remove("active");
+      $("singleMode").style.display = "block";
+      $("collageMode").style.display = "none";
+      state.imageDataUrl = $("previewImg").src.startsWith("data:") ? $("previewImg").src : "";
+    });
+
+    const collageDrop = $("collageDropzone");
+    collageDrop.addEventListener("click", () => $("collageMultiInput").click());
+    $("collageMultiInput").addEventListener("change", (e) => {
+      if (e.target.files.length) handleCollageFiles(e.target.files);
+    });
+    collageDrop.addEventListener("dragover", (e) => { e.preventDefault(); collageDrop.classList.add("drag"); });
+    collageDrop.addEventListener("dragleave", () => collageDrop.classList.remove("drag"));
+    collageDrop.addEventListener("drop", (e) => {
+      e.preventDefault();
+      collageDrop.classList.remove("drag");
+      if (e.dataTransfer.files.length) handleCollageFiles(e.dataTransfer.files);
+    });
+    $("collageSlots").addEventListener("click", (e) => {
+      const slot = e.target.closest(".slot");
+      if (!slot) return;
+      state.activeSlotIdx = Number(slot.dataset.idx);
+      $("collageSlotInput").click();
+    });
+    $("collageSlotInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const { img, src } = await loadImageElement(file);
+      state.collageImages[state.activeSlotIdx] = img;
+      state.collageDataUrls[state.activeSlotIdx] = src;
+      updateSlotUI(state.activeSlotIdx, src);
+      e.target.value = "";
+      renderCollageCanvas();
+    });
+    $("badgeTextInput").addEventListener("input", renderCollageCanvas);
+    $("collageLayoutSelect").addEventListener("change", renderCollageCanvas);
+    $("clearCollageBtn").addEventListener("click", () => {
+      state.collageImages = [null, null, null, null];
+      state.collageDataUrls = [null, null, null, null];
+      state.activeSlotIdx = 0;
+      state.imageDataUrl = "";
+      $("collageMultiInput").value = "";
+      for (let i = 0; i < 4; i++) updateSlotUI(i, "");
+      $("collagePreviewWrap").style.display = "none";
+    });
+
+    // Single image
+    const dropzone = $("dropzone");
+    dropzone.addEventListener("click", () => $("fileInput").click());
+    $("fileInput").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const { src } = await loadImageElement(f);
+      state.imageDataUrl = src;
+      $("previewImg").src = src;
+      $("previewWrap").style.display = "block";
+      dropzone.style.display = "none";
+    });
+    $("removeImgBtn").addEventListener("click", () => {
+      state.imageDataUrl = "";
+      $("fileInput").value = "";
+      $("previewWrap").style.display = "none";
+      dropzone.style.display = "block";
+    });
+
+    // Clipboard paste
+    document.addEventListener("paste", async (e) => {
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      const imageFiles = [];
+      for (const item of items) {
+        if (item.kind === "file" && item.type.startsWith("image/")) {
+          const f = item.getAsFile();
+          if (f) imageFiles.push(f);
+        }
+      }
+      if (!imageFiles.length) return;
+      e.preventDefault();
+      if (state.mode === "single") {
+        const { src } = await loadImageElement(imageFiles[0]);
+        state.imageDataUrl = src;
+        $("previewImg").src = src;
+        $("previewWrap").style.display = "block";
+        dropzone.style.display = "none";
+        showToast("📸 Đã dán ảnh!");
+        return;
+      }
+      for (const file of imageFiles) {
+        let targetIdx = state.collageImages.findIndex((x) => !x);
+        if (targetIdx === -1) {
+          targetIdx = state.activeSlotIdx % 4;
+          state.activeSlotIdx = (targetIdx + 1) % 4;
+        } else {
+          state.activeSlotIdx = (targetIdx + 1) % 4;
+        }
+        const { img, src } = await loadImageElement(file);
+        state.collageImages[targetIdx] = img;
+        state.collageDataUrls[targetIdx] = src;
+        updateSlotUI(targetIdx, src);
+        showToast(`🧩 Đã dán vào Ảnh ${targetIdx + 1}!`);
+      }
+      renderCollageCanvas();
+    });
+
+    // Settings
+    $("defaultTargetInput").value = state.defaultTarget;
+    $("defaultCommentPrefix").value = state.commentPrefix;
+    $("geminiKeyInput").value = state.geminiKey;
+    $("targetInput").value = state.defaultTarget;
+
+    $("toggleSettingsBtn").addEventListener("click", () => {
+      const p = $("settingsPanel");
+      p.style.display = p.style.display === "block" ? "none" : "block";
+    });
+    $("saveSettingsBtn").addEventListener("click", () => {
+      state.defaultTarget = $("defaultTargetInput").value.trim();
+      state.commentPrefix = $("defaultCommentPrefix").value.trim() || "Full gallery & style notes here:";
+      state.geminiKey = $("geminiKeyInput").value.trim();
+      localStorage.setItem("blog_target", state.defaultTarget);
+      localStorage.setItem("blog_comment_prefix", state.commentPrefix);
+      localStorage.setItem("slink_gemini_key", state.geminiKey);
+      $("targetInput").value = state.defaultTarget;
+      $("settingsPanel").style.display = "none";
+      showToast("Đã lưu cài đặt!");
+    });
+
+    // Generate Blog + Caption
+    $("genCaptionBtn").addEventListener("click", async () => {
+      const btn = $("genCaptionBtn");
+      const useAI = Boolean(state.geminiKey || state.hasServerGeminiKey);
+      btn.disabled = true;
+      btn.textContent = useAI ? "✨ AI đang viết bài Blog..." : "✨ Đang sinh nội dung...";
+      try {
+        const res = await fetch("/api/caption", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            imageDataUrl: useAI ? state.imageDataUrl : "",
+            keyword: $("keywordInput").value.trim(),
+            style: $("styleSelect").value,
+            lang: $("langSelect").value,
+            badge: $("badgeTextInput").value.trim() || "Full",
+            apiKey: state.geminiKey,
+            useAI,
+          }),
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Lỗi sinh nội dung");
+        $("titleInput").value = data.title || "";
+        $("articleBodyInput").value = data.articleBody || "";
+        $("captionInput").value = data.caption || "";
+        $("hashtagsInput").value = data.hashtags || "";
+        $("captionSourceHint").textContent = data.aiWarning
+          ? "⚠️ " + data.aiWarning
+          : data.source === "gemini"
+            ? "✨ AI đã nhìn ảnh viết bài Blog!"
+            : "⚡ Đã sinh bằng mẫu sẵn";
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ Tự sinh Bài Blog + Caption FB";
+      }
+    });
+
+    function buildPostUrl(post) {
+      return `${window.location.origin}/p/${encodeURIComponent(post.id)}`;
+    }
+    function buildFullCaption(post) {
+      return [post.caption, post.hashtags].filter(Boolean).join("\n\n");
+    }
+    function buildComment(post) {
+      return `${post.commentPrefix || state.commentPrefix} ${buildPostUrl(post)}`.trim();
+    }
+
+    function showResult(post) {
+      const url = buildPostUrl(post);
+      const fullPost = buildFullCaption(post) || post.title;
+      const comment = buildComment(post);
+      $("resLinkText").textContent = url;
+      $("resPostText").textContent = fullPost;
+      $("resOpenLink").href = url;
+      $("resDebugLink").href = `https://developers.facebook.com/tools/debug/?q=${encodeURIComponent(url)}`;
+      $("resultBox").style.display = "block";
+
+      $("copyResLinkBtn").onclick = () => copyToClipboard(url, "Đã copy Link Blog!");
+      $("copyResPostBtn").onclick = () => copyToClipboard(fullPost, "Đã copy Caption FB!");
+      $("copyResCommentBtn").onclick = () => copyToClipboard(comment, "Đã copy Comment!");
+    }
+
+    $("createPostBtn").addEventListener("click", async () => {
+      const btn = $("createPostBtn");
+      const title = $("titleInput").value.trim() || "Style & Lookbook Spotlight";
+      const articleBody = $("articleBodyInput").value.trim();
+      const caption = $("captionInput").value.trim();
+      const hashtags = $("hashtagsInput").value.trim();
+      const category = $("categoryInput").value.trim() || "Style & Lookbook";
+      const target = $("targetInput").value.trim();
+      const ctaLabel = $("ctaLabelInput").value.trim() || "Explore More Details & Partner Link →";
+      const imageUrl = $("imageUrlInput").value.trim();
+
+      if (!state.imageDataUrl && !imageUrl) {
+        showToast("Hãy chọn hoặc dán ít nhất 1 ảnh trước nhé!");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "⏳ Đang đăng bài lên Blog...";
+      try {
+        const galleryDataUrls =
+          state.mode === "collage" ? state.collageDataUrls.filter(Boolean) : [];
+
+        const res = await fetch("/api/posts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title,
+            description: caption || articleBody,
+            caption,
+            hashtags,
+            articleBody,
+            category,
+            ctaLabel,
+            commentPrefix: state.commentPrefix,
+            target,
+            imageDataUrl: state.imageDataUrl,
+            imageUrl: state.mode === "single" ? imageUrl : "",
+            galleryDataUrls,
+            width: 1200,
+            height: 630,
+          }),
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Không đăng được bài");
+        showResult(data.post);
+        showToast("✅ Đã đăng bài Blog thành công!");
+        await loadPosts();
+      } catch (err) {
+        showToast("Lỗi: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 Đăng bài lên Blog & Sinh Link";
+      }
+    });
+
+    function esc(s = "") {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function renderPosts() {
+      const list = $("postsList");
+      $("postCount").textContent = state.posts.length;
+      if (!state.posts.length) {
+        list.innerHTML = `<div class="muted">Chưa có bài viết nào trên Blog.</div>`;
+        return;
+      }
+      list.innerHTML = state.posts
+        .map((post) => {
+          const url = buildPostUrl(post);
+          return `
+            <div class="post-item" data-id="${esc(post.id)}">
+              <img src="${esc(post.image || "")}" alt="" />
+              <div class="post-meta">
+                <div class="post-title">${esc(post.title)}</div>
+                <div class="post-url">${esc(url)}</div>
+                <div class="actions" style="margin-top:4px;">
+                  <a class="btn btn-success btn-sm" href="${esc(url)}" target="_blank">👁️ Xem</a>
+                  <button class="btn btn-primary btn-sm" data-act="copy-post">📋 Cap</button>
+                  <button class="btn btn-light btn-sm" data-act="copy-link">🔗 Link</button>
+                  <button class="btn btn-danger btn-sm" data-act="delete">🗑</button>
+                </div>
+              </div>
+            </div>`;
+        })
+        .join("");
+    }
+
+    $("postsList").addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-act]");
+      if (!btn) return;
+      const id = btn.closest(".post-item").dataset.id;
+      const post = state.posts.find((p) => p.id === id);
+      if (!post) return;
+      if (btn.dataset.act === "copy-post") copyToClipboard(buildFullCaption(post) || post.title, "Đã copy Caption!");
+      else if (btn.dataset.act === "copy-link") copyToClipboard(buildPostUrl(post), "Đã copy Link Blog!");
+      else if (btn.dataset.act === "delete") {
+        if (!confirm("Xóa bài này khỏi Blog?")) return;
+        const r = await fetch(`/api/posts?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+        if ((await r.json()).ok) {
+          showToast("Đã xóa bài.");
+          loadPosts();
+        }
+      }
+    });
+
+    async function loadPosts() {
+      const res = await fetch("/api/posts");
+      const data = await res.json();
+      state.storageMode = data.storageMode;
+      state.hasServerGeminiKey = Boolean(data.hasServerGeminiKey);
+      state.posts = data.posts || [];
+      const badge = $("storageBadge");
+      badge.textContent = state.storageMode === "vercel-blob" ? "Vercel Blob ✅" : "Local Mode ✅";
+      badge.className = "badge ok";
+      renderPosts();
+    }
+
+    $("refreshBtn").addEventListener("click", loadPosts);
+    loadPosts();
+  </script>
+</body>
+</html>

@@ -1,1150 +1,267 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Slink FB Studio — Post Ảnh, Tự Sinh Cap &amp; Tag Link</title>
+  <title>Style Journal — Fashion, Celebrity Looks &amp; Lookbook Gallery</title>
+  <meta name="description" content="Daily fashion lookbooks, celebrity red carpet style highlights, and curated visual galleries." />
+  <meta property="og:title" content="Style Journal — Fashion & Lookbook Gallery" />
+  <meta property="og:description" content="Daily fashion lookbooks, celebrity style highlights, and curated visual galleries." />
+  <meta property="og:type" content="website" />
   <style>
     :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
+      --bg: #ffffff;
+      --surface: #f8fafc;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --success: #16a34a;
-      --danger: #dc2626;
-      --radius: 14px;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.6;
     }
     header {
-      background: #0f172a;
-      color: #fff;
-      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(8px);
       position: sticky;
       top: 0;
       z-index: 20;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
     }
-    .header-inner {
-      max-width: 1180px;
+    .nav-inner {
+      max-width: 1120px;
       margin: 0 auto;
+      padding: 16px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      gap: 16px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand h1 { margin: 0; font-size: 18px; font-weight: 700; }
-    .badge {
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.14);
-      color: #e2e8f0;
-    }
-    .badge.ok { background: rgba(22, 163, 74, 0.25); color: #86efac; }
-    .badge.warn { background: rgba(234, 179, 8, 0.25); color: #fde047; }
-
-    .container {
-      max-width: 1180px;
-      margin: 22px auto 48px;
-      padding: 0 16px;
-    }
-    .banner {
-      background: #fefce8;
-      border: 1px solid #fde047;
-      color: #854d0e;
-      padding: 12px 16px;
-      border-radius: 12px;
-      margin-bottom: 18px;
-      font-size: 14px;
-      display: none;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      gap: 20px;
-      align-items: start;
-    }
-    @media (max-width: 900px) {
-      .grid { grid-template-columns: 1fr; }
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-      margin-bottom: 18px;
-    }
-    .card h2 {
-      margin: 0 0 14px;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin: 12px 0 6px;
-      color: #334155;
-    }
-    input[type="text"],
-    input[type="url"],
-    input[type="password"],
-    select,
-    textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 14px;
-      font-family: inherit;
-      background: #fff;
+    .logo {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 23px;
+      font-weight: 700;
       color: var(--text);
-    }
-    textarea { resize: vertical; min-height: 82px; }
-    input:focus, select:focus, textarea:focus {
-      outline: 2px solid rgba(37, 99, 235, 0.2);
-      border-color: var(--primary);
-    }
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    @media (max-width: 520px) {
-      .row { grid-template-columns: 1fr; }
-    }
-
-    .dropzone {
-      border: 2px dashed #94a3b8;
-      border-radius: 12px;
-      padding: 22px;
-      text-align: center;
-      cursor: pointer;
-      background: #f8fafc;
-      transition: 0.15s;
-      position: relative;
-    }
-    .dropzone:hover, .dropzone.drag {
-      border-color: var(--primary);
-      background: #eff6ff;
-    }
-    .dropzone input[type="file"] {
-      display: none;
-    }
-    .preview-wrap {
-      margin-top: 12px;
-      display: none;
-      position: relative;
-    }
-    .preview-wrap img {
-      width: 100%;
-      max-height: 280px;
-      object-fit: contain;
-      border-radius: 10px;
-      background: #0f172a;
-    }
-    .remove-img {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      background: rgba(15, 23, 42, 0.8);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
       text-decoration: none;
-      transition: 0.15s;
+      letter-spacing: -0.02em;
     }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-success:hover:not(:disabled) { background: #15803d; }
-    .btn-dark { background: #0f172a; color: #fff; }
-    .btn-dark:hover:not(:disabled) { background: #1e293b; }
-    .btn-light { background: #e2e8f0; color: #0f172a; }
-    .btn-light:hover:not(:disabled) { background: #cbd5e1; }
-    .btn-danger { background: #fee2e2; color: var(--danger); }
-    .btn-danger:hover:not(:disabled) { background: #fecaca; }
-    .btn-sm { padding: 7px 10px; font-size: 12.5px; border-radius: 8px; }
-    .btn-block { width: 100%; }
+    nav { display: flex; gap: 18px; font-size: 14px; }
+    nav a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    nav a:hover { color: var(--text); }
 
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
+    .hero-banner {
+      max-width: 1120px;
+      margin: 28px auto 12px;
+      padding: 0 20px;
     }
-
-    .result-box {
-      border: 2px solid #2563eb;
-      background: #eff6ff;
-      display: none;
-    }
-    .copy-block {
-      background: #fff;
-      border: 1px solid #bfdbfe;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-    .copy-block pre {
-      margin: 6px 0 10px;
-      white-space: pre-wrap;
-      word-break: break-word;
-      font-family: inherit;
-      font-size: 13.5px;
-      color: #0f172a;
-      background: #f8fafc;
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid #e2e8f0;
-    }
-    .step-label {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: #1d4ed8;
-      letter-spacing: 0.03em;
-    }
-
-    .post-item {
-      display: flex;
-      gap: 12px;
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 10px;
-      background: #fff;
-      align-items: flex-start;
-    }
-    .post-item img {
-      width: 76px;
-      height: 76px;
-      object-fit: cover;
-      border-radius: 8px;
-      background: #e2e8f0;
-      flex-shrink: 0;
-    }
-    .post-meta { flex: 1; min-width: 0; }
-    .post-title { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
-    .post-url {
-      font-size: 12.5px;
-      color: var(--primary);
-      word-break: break-all;
-      margin-bottom: 6px;
-    }
-    .post-cap {
-      font-size: 12.5px;
+    .hero-banner p {
+      margin: 4px 0 0;
       color: var(--muted);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      margin-bottom: 8px;
+      font-size: 15px;
     }
-    .muted { color: var(--muted); font-size: 13px; }
-    .settings-panel {
-      display: none;
-      margin-bottom: 18px;
+    .section-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 28px;
+      margin: 0;
+      letter-spacing: -0.02em;
     }
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: #0f172a;
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      font-weight: 600;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
-      opacity: 0;
-      transform: translateY(8px);
-      transition: 0.2s;
-      pointer-events: none;
-      z-index: 99;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
 
-    .mode-tabs {
+    main {
+      max-width: 1120px;
+      margin: 22px auto 64px;
+      padding: 0 20px;
+    }
+
+    .featured {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .mode-tab {
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #334155;
-      padding: 9px 10px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-    .mode-tab.active {
-      background: #eff6ff;
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-    .collage-slots {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .slot {
-      position: relative;
-      aspect-ratio: 1 / 1;
-      border: 1.5px dashed #94a3b8;
-      border-radius: 8px;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
       overflow: hidden;
-      background: #f8fafc;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      color: #64748b;
-      text-align: center;
-      padding: 4px;
+      text-decoration: none;
+      color: inherit;
+      margin-bottom: 36px;
+      transition: transform 0.15s, box-shadow 0.15s;
     }
-    .slot img {
+    .featured:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+    .featured img {
       width: 100%;
       height: 100%;
+      min-height: 280px;
+      max-height: 420px;
       object-fit: cover;
-      position: absolute;
-      inset: 0;
+      display: block;
+      background: #e2e8f0;
     }
-    .slot-label {
-      position: absolute;
-      bottom: 4px;
-      left: 4px;
-      background: rgba(15, 23, 42, 0.75);
-      color: #fff;
-      font-size: 10px;
+    .featured-body {
+      padding: 28px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    @media (max-width: 820px) {
+      .featured { grid-template-columns: 1fr; }
+      .featured-body { padding: 20px; }
+    }
+
+    .cat {
+      display: inline-block;
+      font-size: 11.5px;
       font-weight: 700;
-      padding: 2px 5px;
-      border-radius: 4px;
-      z-index: 2;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #475569;
+      margin-bottom: 8px;
     }
+    .featured h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(22px, 3vw, 30px);
+      line-height: 1.25;
+      margin: 0 0 12px;
+    }
+    .excerpt {
+      color: var(--muted);
+      font-size: 14.5px;
+      margin: 0 0 16px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .read-more {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+    @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      text-decoration: none;
+      color: inherit;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+    }
+    .card img {
+      width: 100%;
+      aspect-ratio: 1200 / 630;
+      object-fit: cover;
+      display: block;
+      background: #e2e8f0;
+    }
+    .card-body {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .card h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 18px;
+      line-height: 1.3;
+      margin: 0 0 8px;
+    }
+    .card-meta {
+      margin-top: auto;
+      padding-top: 10px;
+      font-size: 12.5px;
+      color: #94a3b8;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 56px 20px;
+      color: var(--muted);
+      background: var(--surface);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 32px 20px;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .footer-links a { color: #475569; text-decoration: none; }
+    .footer-links a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
   <header>
-    <div class="header-inner">
-      <div class="brand">
-        <h1>Slink FB Studio</h1>
-        <span id="storageBadge" class="badge">Đang kiểm tra...</span>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <button class="btn btn-light btn-sm" id="toggleSettingsBtn">⚙️ Cài đặt mặc định &amp; AI</button>
-      </div>
+    <div class="nav-inner">
+      <a class="logo" href="/">Style Journal</a>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/about">About</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="/contact">Contact</a>
+      </nav>
     </div>
   </header>
 
-  <div class="container">
-    <div id="readonlyBanner" class="banner">
-      <strong>Lưu ý trên Vercel:</strong> Bạn chưa bật <b>Vercel Blob Storage</b> nên chưa lưu được ảnh upload trực tiếp. Hãy vào <b>Vercel Dashboard → Project → Storage → Create Blob (miễn phí)</b> rồi Redeploy là upload ảnh trực tiếp được ngay! (Hiện tại bạn vẫn có thể dán URL ảnh bên ngoài để tạo link).
+  <section class="hero-banner">
+    <h1 class="section-title">Latest Lookbooks &amp; Style Stories</h1>
+    <p>Curated fashion inspiration, red carpet highlights, and visual style galleries updated daily.</p>
+  </section>
+
+  <main>
+    <div id="featuredWrap"></div>
+    <div id="gridWrap" class="grid"></div>
+    <div id="emptyWrap" class="empty" style="display:none;">
+      New lookbook stories are coming soon. Stay tuned!
     </div>
+  </main>
 
-    <div id="settingsPanel" class="card settings-panel">
-      <h2>⚙️ Cài đặt mặc định (lưu trên trình duyệt của bạn)</h2>
-      <div class="row">
-        <div>
-          <label for="defaultTargetInput">Link Direct Slink mặc định</label>
-          <input type="url" id="defaultTargetInput" placeholder="https://adsgateway.net/WRMP8" />
-        </div>
-        <div>
-          <label for="defaultCommentPrefix">Câu dẫn ở Bình luận đầu tiên</label>
-          <input type="text" id="defaultCommentPrefix" placeholder="Full details & link right here:" />
-        </div>
-      </div>
-      <div>
-        <label for="geminiKeyInput">Gemini API Key (Tùy chọn — có key thì AI tự nhìn ảnh viết caption chuẩn từng chi tiết)</label>
-        <input type="password" id="geminiKeyInput" placeholder="AIza... (để trống vẫn dùng bộ sinh caption có sẵn)" />
-      </div>
-      <div class="actions">
-        <button class="btn btn-primary btn-sm" id="saveSettingsBtn">💾 Lưu cài đặt</button>
-        <span class="muted">Key chỉ lưu trên máy bạn, không lộ ra ngoài.</span>
-      </div>
+  <footer>
+    <div class="footer-links">
+      <a href="/">Home</a>
+      <a href="/about">About Us</a>
+      <a href="/privacy">Privacy Policy</a>
+      <a href="/terms">Terms of Use</a>
+      <a href="/contact">Contact</a>
     </div>
-
-    <div class="grid">
-      <!-- Cột trái: Upload & Sinh Cap -->
-      <div>
-        <div class="card">
-          <h2>1. Chọn ảnh bài đăng</h2>
-
-          <div class="mode-tabs">
-            <button type="button" class="mode-tab active" id="tabCollage">🧩 Ghép Album +30 (như mẫu FB)</button>
-            <button type="button" class="mode-tab" id="tabSingle">🖼️ 1 Ảnh đơn</button>
-          </div>
-
-          <!-- Mode A: Ghép Album +30 -->
-          <div id="collageMode">
-            <div class="dropzone" id="collageDropzone">
-              <input type="file" id="collageMultiInput" accept="image/*" multiple />
-              <div style="font-size:26px;margin-bottom:4px;">🧩</div>
-              <div style="font-weight:600;">Chọn 4 ảnh, kéo thả, hoặc bấm <kbd style="background:#e2e8f0;padding:2px 6px;border-radius:5px;">Cmd+V</kbd> / <kbd style="background:#e2e8f0;padding:2px 6px;border-radius:5px;">Ctrl+V</kbd> dán ảnh</div>
-              <div class="muted" style="margin-top:4px;">Mỗi lần dán (Cmd+V / Ctrl+V) sẽ tự điền lần lượt Ảnh 1 → Ảnh 4 và tự ghép chữ <b>+30</b></div>
-            </div>
-
-            <div class="collage-slots" id="collageSlots">
-              <div class="slot" data-idx="0"><span class="slot-label">Ảnh 1 (To)</span><span>+ Chọn</span></div>
-              <div class="slot" data-idx="1"><span class="slot-label">Ảnh 2</span><span>+ Chọn</span></div>
-              <div class="slot" data-idx="2"><span class="slot-label">Ảnh 3</span><span>+ Chọn</span></div>
-              <div class="slot" data-idx="3"><span class="slot-label">Ảnh 4 (+30)</span><span>+ Chọn</span></div>
-            </div>
-            <input type="file" id="collageSlotInput" accept="image/*" style="display:none;" />
-
-            <div class="row" style="margin-top:10px;">
-              <div>
-                <label for="collageLayoutSelect">Bố cục ghép (chuẩn 1200×630 không bị FB cắt)</label>
-                <select id="collageLayoutSelect">
-                  <option value="portrait" selected>✨ Dọc không cắt (hợp ảnh người mẫu — hiện đủ đầu &amp; dáng)</option>
-                  <option value="top-blur">📐 1 Trên + 3 Dưới (Ảnh 1 hiện đủ trên nền mờ)</option>
-                  <option value="top-cover">🖼️ 1 Trên + 3 Dưới (Ảnh 1 tràn viền — hợp ảnh ngang)</option>
-                </select>
-              </div>
-              <div>
-                <label for="badgeTextInput">Chữ đè trên ảnh thứ 4 (để trống nếu tắt)</label>
-                <input type="text" id="badgeTextInput" value="+30" placeholder="+30, +15, +50..." />
-              </div>
-            </div>
-
-            <div id="topFocusWrap" style="display:none;margin-top:6px;">
-              <label for="topFocusRange">Canh khung Ảnh 1 (Lên / Xuống): <span id="topFocusVal">10%</span></label>
-              <input type="range" id="topFocusRange" min="0" max="100" value="10" style="width:100%;cursor:pointer;" />
-            </div>
-
-            <div class="preview-wrap" id="collagePreviewWrap">
-              <img id="collagePreviewImg" alt="Collage Preview" />
-              <button type="button" class="remove-img" id="clearCollageBtn">✕ Xóa ghép</button>
-            </div>
-          </div>
-
-          <!-- Mode B: 1 Ảnh đơn -->
-          <div id="singleMode" style="display:none;">
-            <div class="dropzone" id="dropzone">
-              <input type="file" id="fileInput" accept="image/*" />
-              <div style="font-size:28px;margin-bottom:6px;">📸</div>
-              <div style="font-weight:600;">Chọn ảnh, kéo thả, hoặc bấm <kbd style="background:#e2e8f0;padding:2px 6px;border-radius:5px;">Cmd+V</kbd> / <kbd style="background:#e2e8f0;padding:2px 6px;border-radius:5px;">Ctrl+V</kbd> dán ảnh</div>
-              <div class="muted" style="margin-top:4px;">Ảnh tự động tối ưu gọn nhẹ chuẩn preview Facebook</div>
-            </div>
-
-            <div class="preview-wrap" id="previewWrap">
-              <img id="previewImg" alt="Preview" />
-              <button type="button" class="remove-img" id="removeImgBtn">✕ Đổi ảnh</button>
-            </div>
-
-            <label for="imageUrlInput">Hoặc dán trực tiếp URL ảnh (nếu không upload file)</label>
-            <input type="url" id="imageUrlInput" placeholder="https://... (bỏ trống nếu đã chọn ảnh ở trên)" />
-          </div>
-        </div>
-
-        <div class="card">
-          <h2>2. Tự động sinh Caption &amp; Hashtags</h2>
-
-          <label for="keywordInput">Từ khóa / Mô tả ngắn (tùy chọn)</label>
-          <input type="text" id="keywordInput" placeholder="VD: vintage lace corset, black or pink, satin dress..." />
-
-          <div class="row">
-            <div>
-              <label for="styleSelect">Phong cách Caption</label>
-              <select id="styleSelect">
-                <option value="glam">🔥 Quyến rũ / Glam &amp; Bold (chọn 1–4)</option>
-                <option value="ab">Chọn A hay B (kéo comment mạnh)</option>
-                <option value="aesthetic">Thời trang / Aesthetic</option>
-                <option value="curious">Tò mò / Viral</option>
-                <option value="minimal">Ngắn gọn / Sang</option>
-              </select>
-            </div>
-            <div>
-              <label for="langSelect">Ngôn ngữ</label>
-              <select id="langSelect">
-                <option value="en">Tiếng Anh (EN)</option>
-                <option value="vi">Tiếng Việt (VI)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="actions">
-            <button type="button" class="btn btn-dark" id="genCaptionBtn">✨ Tự sinh Caption</button>
-            <span id="captionSourceHint" class="muted" style="align-self:center;"></span>
-          </div>
-
-          <label for="captionInput">Caption bài đăng Facebook (có thể sửa lại)</label>
-          <textarea id="captionInput" placeholder="Obsessed with this vintage-inspired lace corset look—bold in black or dreamy in pink? 🖤🌸 Drop your pick below! 👇 (Link in the first comment!)"></textarea>
-
-          <label for="hashtagsInput">Hashtags</label>
-          <input type="text" id="hashtagsInput" placeholder="#LaceStyle #CorsetLook #Fashion #Lookbook" />
-
-          <div class="row">
-            <div>
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;margin-bottom:6px;">
-                <label for="titleInput" style="margin:0;">Tiêu đề thẻ Link (kích thích click)</label>
-                <button type="button" class="btn btn-light btn-sm" id="shuffleTitleBtn" style="padding:3px 8px;font-size:11.5px;">🎲 Đổi tiêu đề hot</button>
-              </div>
-              <input type="text" id="titleInput" placeholder="See All +30 Unseen Photos Here 🔥" />
-              <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:500;cursor:pointer;">
-                <input type="checkbox" id="hideTitleCheck" style="width:auto;" />
-                Ẩn dòng tiêu đề dưới ảnh (chỉ hiện tên miền)
-              </label>
-            </div>
-            <div>
-              <label for="targetInput">Link Direct Slink</label>
-              <input type="url" id="targetInput" value="https://adsgateway.net/WRMP8" />
-            </div>
-          </div>
-
-          <div class="actions" style="margin-top:16px;">
-            <button type="button" class="btn btn-primary btn-block" id="createPostBtn">
-              🚀 Lưu bài &amp; Sinh Link Facebook
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Cột phải: Kết quả Copy nhanh & Danh sách -->
-      <div>
-        <div class="card result-box" id="resultBox">
-          <h2>✅ Đã sinh xong! Copy dán Facebook ngay</h2>
-
-          <div class="copy-block">
-            <div class="step-label">Cách đăng bài Facebook (Hiện ảnh + Tiêu đề, ẩn dòng chữ URL)</div>
-            <div class="muted" style="margin:4px 0 8px;">
-              1️⃣ Bấm <b>Copy mỗi Link</b> → dán vào ô Tạo bài viết FB chờ hiện khung ảnh ghép &amp; tiêu đề.<br />
-              2️⃣ <b>Xóa dòng chữ link</b> vừa dán đi → bấm <b>Copy Caption + Hashtags</b> dán vào rồi Đăng!
-            </div>
-            <pre id="resPostText"></pre>
-            <div class="actions" style="margin-top:0;">
-              <button class="btn btn-primary btn-sm" id="copyResPostBtn">📋 Copy Caption + Hashtags</button>
-              <button class="btn btn-dark btn-sm" id="copyResLinkBtn">🔗 Copy mỗi Link</button>
-              <a class="btn btn-light btn-sm" id="resDebugLink" target="_blank" rel="noopener noreferrer">🔍 Kiểm tra ảnh FB</a>
-              <a class="btn btn-light btn-sm" id="resOpenLink" target="_blank" rel="noopener noreferrer">🧪 Test Link</a>
-            </div>
-          </div>
-
-          <div class="copy-block">
-            <div class="step-label">Hoặc dán vào Bình luận đầu tiên (nếu đăng ảnh thường)</div>
-            <pre id="resCommentText"></pre>
-            <div class="actions" style="margin-top:0;">
-              <button class="btn btn-success btn-sm" id="copyResCommentBtn">📋 Copy Comment + Link</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2>
-            <span>📚 Danh sách bài đã tạo (<span id="postCount">0</span>)</span>
-            <button class="btn btn-light btn-sm" id="refreshBtn">↻ Tải lại</button>
-          </h2>
-          <div id="postsList">
-            <div class="muted">Đang tải danh sách...</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="toast" class="toast">Đã copy!</div>
+    <div>© <span id="year"></span> Style Journal. Curated fashion &amp; editorial lookbooks.</div>
+  </footer>
 
   <script>
-    const state = {
-      mode: "collage", // "collage" | "single"
-      collageImages: [null, null, null, null], // HTMLImageElement[]
-      activeSlotIdx: 0,
-      imageDataUrl: "",
-      imageWidth: 1200,
-      imageHeight: 630,
-      storageMode: "local",
-      hasServerGeminiKey: false,
-      defaultTarget: localStorage.getItem("slink_target") || "https://adsgateway.net/WRMP8",
-      commentPrefix: localStorage.getItem("slink_comment_prefix") || "Full details & link right here:",
-      geminiKey: localStorage.getItem("slink_gemini_key") || "",
-      posts: [],
-    };
+    document.getElementById("year").textContent = new Date().getFullYear();
 
-    const $ = (id) => document.getElementById(id);
-
-    function showToast(msg) {
-      const t = $("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.remove("show"), 1800);
-    }
-
-    async function copyToClipboard(text, msg = "Đã copy!") {
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast(msg);
-      } catch {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        ta.remove();
-        showToast(msg);
-      }
-    }
-
-    function loadImageElement(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => resolve({ img, src: e.target.result });
-          img.onerror = reject;
-          img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function drawCover(ctx, img, x, y, w, h, verticalBias = 0.1) {
-      if (!img) {
-        ctx.fillStyle = "#e2e8f0";
-        ctx.fillRect(x, y, w, h);
-        return;
-      }
-      const imgRatio = img.width / img.height;
-      const boxRatio = w / h;
-      let sx = 0, sy = 0, sw = img.width, sh = img.height;
-      if (imgRatio > boxRatio) {
-        sw = img.height * boxRatio;
-        sx = (img.width - sw) / 2;
-      } else {
-        sh = img.width / boxRatio;
-        sy = (img.height - sh) * verticalBias;
-      }
-      ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
-    }
-
-    function drawContainBlurred(ctx, img, x, y, w, h) {
-      if (!img) {
-        ctx.fillStyle = "#e2e8f0";
-        ctx.fillRect(x, y, w, h);
-        return;
-      }
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(x, y, w, h);
-      ctx.clip();
-      // Nền mờ 2 bên từ chính ảnh gốc
-      ctx.filter = "blur(18px) brightness(0.85)";
-      drawCover(ctx, img, x - 20, y - 20, w + 40, h + 40, 0.2);
-      ctx.filter = "none";
-
-      // Vẽ trọn vẹn ảnh gốc ở giữa không cắt 1 pixel nào
-      const scale = Math.min(w / img.width, h / img.height);
-      const dw = img.width * scale;
-      const dh = img.height * scale;
-      const dx = x + (w - dw) / 2;
-      const dy = y + (h - dh) / 2;
-      ctx.drawImage(img, dx, dy, dw, dh);
-      ctx.restore();
-    }
-
-    function drawBadge(ctx, badge, x, y, w, h, fontSize = 76) {
-      if (!badge) return;
-      ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
-      ctx.fillRect(x, y, w, h);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(badge, x + w / 2, y + h / 2 + 4);
-    }
-
-    function renderCollageCanvas() {
-      const filled = state.collageImages.filter(Boolean);
-      if (!filled.length) {
-        if (state.mode === "collage") state.imageDataUrl = "";
-        $("collagePreviewWrap").style.display = "none";
-        return;
-      }
-
-      // Khóa chuẩn 1200x630 đúng tỉ lệ 1.91:1 của Facebook Link Preview để KHÔNG BAO GIỜ bị cắt
-      const W = 1200;
-      const H = 630;
-      state.imageWidth = W;
-      state.imageHeight = H;
-
-      const layout = $("collageLayoutSelect").value;
-      $("topFocusWrap").style.display = layout === "top-cover" ? "block" : "none";
-
-      const canvas = document.createElement("canvas");
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext("2d");
-
-      // Nền trắng tạo đường viền giữa các ảnh giống Facebook
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, W, H);
-
-      const gap = 6;
-      const img0 = state.collageImages[0] || filled[0];
-      const img1 = state.collageImages[1] || filled[1 % filled.length];
-      const img2 = state.collageImages[2] || filled[2 % filled.length];
-      const img3 = state.collageImages[3] || filled[3 % filled.length];
-      const badge = $("badgeTextInput").value.trim();
-
-      if (layout === "portrait") {
-        // Bố cục dọc 1200x630: Ảnh 1 to bên trái (460x630) + Ảnh 2 dọc giữa (364x630) + Ảnh 3 & 4 xếp chồng bên phải (364x312)
-        const w1 = 460;
-        const w2 = 364;
-        const w3 = W - w1 - w2 - gap * 2;
-        const hHalf = (H - gap) / 2;
-
-        drawCover(ctx, img0, 0, 0, w1, H, 0.12);
-        drawCover(ctx, img1, w1 + gap, 0, w2, H, 0.12);
-        drawCover(ctx, img2, w1 + w2 + gap * 2, 0, w3, hHalf, 0.12);
-        drawCover(ctx, img3, w1 + w2 + gap * 2, hHalf + gap, w3, hHalf, 0.12);
-        drawBadge(ctx, badge, w1 + w2 + gap * 2, hHalf + gap, w3, hHalf, 84);
-      } else {
-        // Bố cục 1 trên + 3 dưới
-        const topH = 384;
-        const botY = topH + gap;
-        const botH = H - botY;
-        const botW = (W - gap * 2) / 3;
-
-        if (layout === "top-blur") {
-          drawContainBlurred(ctx, img0, 0, 0, W, topH);
-        } else {
-          const topBias = Number($("topFocusRange").value) / 100;
-          drawCover(ctx, img0, 0, 0, W, topH, topBias);
-        }
-        drawCover(ctx, img1, 0, botY, botW, botH, 0.12);
-        drawCover(ctx, img2, botW + gap, botY, botW, botH, 0.12);
-        drawCover(ctx, img3, (botW + gap) * 2, botY, botW, botH, 0.12);
-        drawBadge(ctx, badge, (botW + gap) * 2, botY, botW, botH, 76);
-      }
-
-      const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
-      state.imageDataUrl = dataUrl;
-      $("collagePreviewImg").src = dataUrl;
-      $("collagePreviewWrap").style.display = "block";
-
-      if (!$("captionInput").value.trim()) {
-        generateCaption();
-      }
-    }
-
-    function updateSlotUI(idx, src) {
-      const slot = document.querySelector(`.slot[data-idx="${idx}"]`);
-      if (!slot) return;
-      const labels = ["Ảnh 1 (To)", "Ảnh 2", "Ảnh 3", `Ảnh 4 (${$("badgeTextInput").value.trim() || "Góc"})`];
-      slot.innerHTML = src
-        ? `<img src="${src}" alt="" /><span class="slot-label">${labels[idx]}</span>`
-        : `<span class="slot-label">${labels[idx]}</span><span>+ Chọn</span>`;
-    }
-
-    async function handleCollageFiles(files) {
-      const imgs = Array.from(files).filter((f) => f.type.startsWith("image/")).slice(0, 4);
-      if (!imgs.length) return;
-      for (let i = 0; i < imgs.length; i++) {
-        const { img, src } = await loadImageElement(imgs[i]);
-        state.collageImages[i] = img;
-        updateSlotUI(i, src);
-      }
-      renderCollageCanvas();
-    }
-
-    // Mode switching
-    $("tabCollage").addEventListener("click", () => {
-      state.mode = "collage";
-      $("tabCollage").classList.add("active");
-      $("tabSingle").classList.remove("active");
-      $("collageMode").style.display = "block";
-      $("singleMode").style.display = "none";
-      renderCollageCanvas();
-    });
-    $("tabSingle").addEventListener("click", () => {
-      state.mode = "single";
-      $("tabSingle").classList.add("active");
-      $("tabCollage").classList.remove("active");
-      $("singleMode").style.display = "block";
-      $("collageMode").style.display = "none";
-      state.imageDataUrl = $("previewImg").src.startsWith("data:") ? $("previewImg").src : "";
-    });
-
-    // Collage listeners
-    const collageDrop = $("collageDropzone");
-    collageDrop.addEventListener("click", () => $("collageMultiInput").click());
-    $("collageMultiInput").addEventListener("change", (e) => {
-      if (e.target.files.length) handleCollageFiles(e.target.files);
-    });
-    collageDrop.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      collageDrop.classList.add("drag");
-    });
-    collageDrop.addEventListener("dragleave", () => collageDrop.classList.remove("drag"));
-    collageDrop.addEventListener("drop", (e) => {
-      e.preventDefault();
-      collageDrop.classList.remove("drag");
-      if (e.dataTransfer.files.length) handleCollageFiles(e.dataTransfer.files);
-    });
-    $("collageSlots").addEventListener("click", (e) => {
-      const slot = e.target.closest(".slot");
-      if (!slot) return;
-      state.activeSlotIdx = Number(slot.dataset.idx);
-      $("collageSlotInput").click();
-    });
-    $("collageSlotInput").addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const { img, src } = await loadImageElement(file);
-      state.collageImages[state.activeSlotIdx] = img;
-      updateSlotUI(state.activeSlotIdx, src);
-      e.target.value = "";
-      renderCollageCanvas();
-    });
-    $("badgeTextInput").addEventListener("input", renderCollageCanvas);
-    $("collageLayoutSelect").addEventListener("change", renderCollageCanvas);
-    $("topFocusRange").addEventListener("input", () => {
-      $("topFocusVal").textContent = $("topFocusRange").value + "%";
-      renderCollageCanvas();
-    });
-    $("clearCollageBtn").addEventListener("click", () => {
-      state.collageImages = [null, null, null, null];
-      state.activeSlotIdx = 0;
-      state.imageDataUrl = "";
-      $("collageMultiInput").value = "";
-      for (let i = 0; i < 4; i++) updateSlotUI(i, "");
-      $("collagePreviewWrap").style.display = "none";
-    });
-
-    // Hỗ trợ dán ảnh trực tiếp bằng Cmd+V / Ctrl+V ở bất kỳ đâu trên trang
-    document.addEventListener("paste", async (e) => {
-      const items = e.clipboardData && e.clipboardData.items;
-      if (!items) return;
-
-      const imageFiles = [];
-      for (const item of items) {
-        if (item.kind === "file" && item.type.startsWith("image/")) {
-          const f = item.getAsFile();
-          if (f) imageFiles.push(f);
-        }
-      }
-      if (!imageFiles.length) return;
-
-      e.preventDefault();
-
-      if (state.mode === "single") {
-        await handleFile(imageFiles[0]);
-        showToast("📸 Đã dán ảnh thành công!");
-        return;
-      }
-
-      // Chế độ Ghép Album +30: tự điền vào ô trống tiếp theo (hoặc xoay vòng 0..3)
-      for (const file of imageFiles) {
-        let targetIdx = state.collageImages.findIndex((x) => !x);
-        if (targetIdx === -1) {
-          targetIdx = state.activeSlotIdx % 4;
-          state.activeSlotIdx = (targetIdx + 1) % 4;
-        } else {
-          state.activeSlotIdx = (targetIdx + 1) % 4;
-        }
-        const { img, src } = await loadImageElement(file);
-        state.collageImages[targetIdx] = img;
-        updateSlotUI(targetIdx, src);
-        showToast(`🧩 Đã dán vào Ảnh ${targetIdx + 1}!`);
-      }
-      renderCollageCanvas();
-    });
-
-    // Nén ảnh ngay trên trình duyệt để upload cực nhanh và nhẹ (< 500KB)
-    function compressImage(file, maxWidth = 1200, quality = 0.85) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            let { width, height } = img;
-            if (width > maxWidth) {
-              height = Math.round((height * maxWidth) / width);
-              width = maxWidth;
-            }
-            state.imageWidth = width;
-            state.imageHeight = height;
-            const canvas = document.createElement("canvas");
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, width, height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.onerror = reject;
-          img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function handleFile(file) {
-      if (!file || !file.type.startsWith("image/")) {
-        showToast("Vui lòng chọn file ảnh (JPG, PNG, WEBP).");
-        return;
-      }
-      try {
-        const dataUrl = await compressImage(file);
-        state.imageDataUrl = dataUrl;
-        $("previewImg").src = dataUrl;
-        $("previewWrap").style.display = "block";
-        $("dropzone").style.display = "none";
-        $("imageUrlInput").value = "";
-
-        // Tự động gợi ý caption ngay khi chọn ảnh nếu ô caption đang trống
-        if (!$("captionInput").value.trim()) {
-          generateCaption();
-        }
-      } catch (err) {
-        showToast("Không đọc được ảnh: " + err.message);
-      }
-    }
-
-    // Drag & drop + file input
-    const dropzone = $("dropzone");
-    dropzone.addEventListener("click", () => $("fileInput").click());
-    $("fileInput").addEventListener("change", (e) => {
-      if (e.target.files[0]) handleFile(e.target.files[0]);
-    });
-    dropzone.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      dropzone.classList.add("drag");
-    });
-    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag"));
-    dropzone.addEventListener("drop", (e) => {
-      e.preventDefault();
-      dropzone.classList.remove("drag");
-      if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
-    });
-    $("removeImgBtn").addEventListener("click", () => {
-      state.imageDataUrl = "";
-      $("fileInput").value = "";
-      $("previewWrap").style.display = "none";
-      $("dropzone").style.display = "block";
-    });
-
-    // Settings
-    $("defaultTargetInput").value = state.defaultTarget;
-    $("defaultCommentPrefix").value = state.commentPrefix;
-    $("geminiKeyInput").value = state.geminiKey;
-    $("targetInput").value = state.defaultTarget;
-
-    $("toggleSettingsBtn").addEventListener("click", () => {
-      const p = $("settingsPanel");
-      p.style.display = p.style.display === "block" ? "none" : "block";
-    });
-    $("saveSettingsBtn").addEventListener("click", () => {
-      state.defaultTarget = $("defaultTargetInput").value.trim() || "https://adsgateway.net/WRMP8";
-      state.commentPrefix = $("defaultCommentPrefix").value.trim() || "Full details & link right here:";
-      state.geminiKey = $("geminiKeyInput").value.trim();
-      localStorage.setItem("slink_target", state.defaultTarget);
-      localStorage.setItem("slink_comment_prefix", state.commentPrefix);
-      localStorage.setItem("slink_gemini_key", state.geminiKey);
-      $("targetInput").value = state.defaultTarget;
-      $("settingsPanel").style.display = "none";
-      showToast("Đã lưu cài đặt!");
-    });
-
-    // Generate Caption
-    async function generateCaption() {
-      const btn = $("genCaptionBtn");
-      const useAI = Boolean(state.geminiKey || state.hasServerGeminiKey);
-      btn.disabled = true;
-      btn.textContent = useAI ? "✨ AI đang nhìn ảnh viết cap..." : "✨ Đang sinh caption...";
-      try {
-        const res = await fetch("/api/caption", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            imageDataUrl: useAI ? state.imageDataUrl : "",
-            keyword: $("keywordInput").value.trim(),
-            style: $("styleSelect").value,
-            lang: $("langSelect").value,
-            badge: $("badgeTextInput").value.trim() || "+30",
-            apiKey: state.geminiKey,
-            useAI,
-          }),
-        });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "Lỗi sinh caption");
-
-        $("captionInput").value = data.caption;
-        $("hashtagsInput").value = data.hashtags;
-        $("titleInput").value = data.title;
-        if (data.aiWarning) {
-          $("captionSourceHint").textContent = "⚠️ " + data.aiWarning;
-        } else {
-          $("captionSourceHint").innerHTML =
-            data.source === "gemini"
-              ? "✨ AI đã nhìn ảnh & tự viết!"
-              : '⚡ Đang dùng mẫu sẵn — muốn <b>AI tự nhìn ảnh viết</b> hãy nhập key miễn phí ở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color:#2563eb;">Google AI Studio</a> vào nút ⚙️ Cài đặt';
-        }
-      } catch (err) {
-        showToast(err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "✨ Tự sinh Caption";
-      }
-    }
-
-    $("genCaptionBtn").addEventListener("click", generateCaption);
-
-    $("shuffleTitleBtn").addEventListener("click", async () => {
-      try {
-        const res = await fetch("/api/caption", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            keyword: $("keywordInput").value.trim(),
-            style: $("styleSelect").value,
-            lang: $("langSelect").value,
-            badge: $("badgeTextInput").value.trim() || "+30",
-            useAI: false,
-          }),
-        });
-        const data = await res.json();
-        if (data.ok && data.title) {
-          $("titleInput").value = data.title;
-        }
-      } catch {}
-    });
-
-    function buildPostUrl(post) {
-      if (post.statelessUrl) return post.statelessUrl;
-      return `${window.location.origin}/p/${encodeURIComponent(post.id)}`;
-    }
-
-    function buildFullCaption(post) {
-      return [post.caption, post.hashtags].filter(Boolean).join("\n\n");
-    }
-
-    function buildComment(post) {
-      const prefix = post.commentPrefix || state.commentPrefix;
-      return `${prefix} ${buildPostUrl(post)}`.trim();
-    }
-
-    function showResult(post) {
-      const url = buildPostUrl(post);
-      const fullPost = buildFullCaption(post) || post.title;
-      const comment = buildComment(post);
-
-      $("resPostText").textContent = fullPost;
-      $("resCommentText").textContent = comment;
-      $("resDebugLink").href = `https://developers.facebook.com/tools/debug/?q=${encodeURIComponent(url)}`;
-      $("resOpenLink").href = url;
-      $("resultBox").style.display = "block";
-
-      $("copyResPostBtn").onclick = () => copyToClipboard(fullPost, "Đã copy Caption + Hashtags!");
-      $("copyResCommentBtn").onclick = () => copyToClipboard(comment, "Đã copy Comment + Link!");
-      $("copyResLinkBtn").onclick = () => copyToClipboard(url, "Đã copy Link Vercel!");
-    }
-
-    // Create Post
-    $("createPostBtn").addEventListener("click", async () => {
-      const btn = $("createPostBtn");
-      const title = $("titleInput").value.trim() || "Full Details & Link Right Here";
-      const caption = $("captionInput").value.trim();
-      const hashtags = $("hashtagsInput").value.trim();
-      const target = $("targetInput").value.trim() || state.defaultTarget;
-      const imageUrl = $("imageUrlInput").value.trim();
-
-      if (!state.imageDataUrl && !imageUrl) {
-        showToast("Hãy chọn 1 ảnh hoặc dán URL ảnh trước nhé!");
-        return;
-      }
-
-      // Chế độ fallback không cần DB nếu deploy Vercel chưa bật Blob và dùng URL ảnh ngoài
-      if (state.storageMode === "vercel-readonly" && !state.imageDataUrl && imageUrl) {
-        const params = new URLSearchParams({ t: title, i: imageUrl, u: target });
-        const statelessUrl = `${window.location.origin}/p/go?${params.toString()}`;
-        showResult({
-          id: "go",
-          title,
-          caption,
-          hashtags,
-          commentPrefix: state.commentPrefix,
-          statelessUrl,
-        });
-        showToast("Đã sinh link nhanh!");
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = "⏳ Đang lưu ảnh & sinh link...";
-      try {
-        const res = await fetch("/api/posts", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            title,
-            description: "Full details & link right here.",
-            caption,
-            hashtags,
-            commentPrefix: state.commentPrefix,
-            target,
-            imageDataUrl: state.imageDataUrl,
-            imageUrl: state.mode === "single" ? imageUrl : "",
-            width: state.imageWidth,
-            height: state.imageHeight,
-            hideTitle: $("hideTitleCheck").checked,
-          }),
-        });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "Không tạo được bài");
-
-        showResult(data.post);
-        showToast("✅ Đã tạo link thành công!");
-        await loadPosts();
-      } catch (err) {
-        showToast("Lỗi: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "🚀 Lưu bài & Sinh Link Facebook";
-      }
-    });
-
-    function escapeHtml(s = "") {
+    function esc(s = "") {
       return String(s)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
@@ -1152,99 +269,61 @@
         .replace(/"/g, "&quot;");
     }
 
-    function renderPosts() {
-      const list = $("postsList");
-      $("postCount").textContent = state.posts.length;
-
-      if (!state.posts.length) {
-        list.innerHTML = `<div class="muted">Chưa có bài nào. Hãy chọn ảnh ở cột bên trái để tạo bài đầu tiên!</div>`;
-        return;
+    function fmtDate(ts) {
+      try {
+        return new Date(ts || Date.now()).toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        });
+      } catch {
+        return "";
       }
-
-      list.innerHTML = state.posts
-        .map((post) => {
-          const url = buildPostUrl(post);
-          const debugUrl = `https://developers.facebook.com/tools/debug/?q=${encodeURIComponent(url)}`;
-          return `
-            <div class="post-item" data-id="${escapeHtml(post.id)}">
-              <img src="${escapeHtml(post.image || "")}" alt="" onerror="this.style.visibility='hidden'" />
-              <div class="post-meta">
-                <div class="post-title">${escapeHtml(post.title)}</div>
-                <div class="post-url">${escapeHtml(url)}</div>
-                ${post.caption ? `<div class="post-cap">${escapeHtml(post.caption)}</div>` : ""}
-                <div class="actions" style="margin-top:4px;">
-                  <button class="btn btn-primary btn-sm" data-act="copy-post">📋 Copy Cap</button>
-                  <button class="btn btn-success btn-sm" data-act="copy-comment">💬 Copy Comment</button>
-                  <button class="btn btn-light btn-sm" data-act="copy-link">🔗 Link</button>
-                  <a class="btn btn-light btn-sm" href="${debugUrl}" target="_blank" rel="noopener noreferrer">🔍 FB</a>
-                  <button class="btn btn-danger btn-sm" data-act="delete">🗑</button>
-                </div>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
     }
 
-    $("postsList").addEventListener("click", async (e) => {
-      const btn = e.target.closest("button[data-act]");
-      if (!btn) return;
-      const item = btn.closest(".post-item");
-      const id = item && item.dataset.id;
-      const post = state.posts.find((p) => p.id === id);
-      if (!post) return;
-
-      const act = btn.dataset.act;
-      if (act === "copy-post") {
-        copyToClipboard(buildFullCaption(post) || post.title, "Đã copy Caption!");
-      } else if (act === "copy-comment") {
-        copyToClipboard(buildComment(post), "Đã copy Comment + Link!");
-      } else if (act === "copy-link") {
-        copyToClipboard(buildPostUrl(post), "Đã copy Link!");
-      } else if (act === "delete") {
-        if (!confirm("Xóa bài này?")) return;
-        const res = await fetch(`/api/posts?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-        const data = await res.json();
-        if (data.ok) {
-          showToast("Đã xóa bài.");
-          loadPosts();
-        }
-      }
-    });
-
-    async function loadPosts() {
+    async function loadBlog() {
       try {
         const res = await fetch("/api/posts");
         const data = await res.json();
-        if (!data.ok) throw new Error(data.error);
-
-        state.storageMode = data.storageMode;
-        state.hasServerGeminiKey = Boolean(data.hasServerGeminiKey);
-        state.posts = data.posts || [];
-
-        const badge = $("storageBadge");
-        if (state.storageMode === "vercel-blob") {
-          badge.textContent = "Vercel Blob ✅";
-          badge.className = "badge ok";
-          $("readonlyBanner").style.display = "none";
-        } else if (state.storageMode === "local") {
-          badge.textContent = "Local Mode ✅";
-          badge.className = "badge ok";
-          $("readonlyBanner").style.display = "none";
-        } else {
-          badge.textContent = "Chưa bật Vercel Blob";
-          badge.className = "badge warn";
-          $("readonlyBanner").style.display = "block";
+        const posts = (data && data.posts) || [];
+        if (!posts.length) {
+          document.getElementById("emptyWrap").style.display = "block";
+          return;
         }
 
-        renderPosts();
-      } catch (err) {
-        $("postsList").innerHTML = `<div class="muted">Lỗi tải danh sách: ${escapeHtml(err.message)}</div>`;
+        const [first, ...rest] = posts;
+        document.getElementById("featuredWrap").innerHTML = `
+          <a class="featured" href="/p/${encodeURIComponent(first.id)}">
+            <img src="${esc(first.image || "")}" alt="${esc(first.title)}" />
+            <div class="featured-body">
+              <span class="cat">${esc(first.category || "Style & Lookbook")} • ${fmtDate(first.createdAt)}</span>
+              <h2>${esc(first.title)}</h2>
+              <p class="excerpt">${esc(first.articleBody || first.caption || first.description || "")}</p>
+              <span class="read-more">Read full story &amp; view gallery →</span>
+            </div>
+          </a>
+        `;
+
+        document.getElementById("gridWrap").innerHTML = rest
+          .map(
+            (p) => `
+            <a class="card" href="/p/${encodeURIComponent(p.id)}">
+              <img src="${esc(p.image || "")}" alt="${esc(p.title)}" loading="lazy" />
+              <div class="card-body">
+                <span class="cat">${esc(p.category || "Style & Lookbook")}</span>
+                <h3>${esc(p.title)}</h3>
+                <p class="excerpt">${esc(p.caption || p.description || "")}</p>
+                <div class="card-meta">${fmtDate(p.createdAt)} • ${(p.gallery && p.gallery.length) || 1} Photos</div>
+              </div>
+            </a>`
+          )
+          .join("");
+      } catch {
+        document.getElementById("emptyWrap").style.display = "block";
       }
     }
 
-    $("refreshBtn").addEventListener("click", loadPosts);
-    loadPosts();
+    loadBlog();
   </script>
 </body>
 </html>
