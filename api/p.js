@@ -109,25 +109,53 @@ module.exports = async (req, res) => {
       "From silhouette details to color balance and styling inspiration, this gallery highlights the standout angles that make this look timeless and effortless to wear.",
     ].join("\n\n");
 
+  const midCtaHtml = target
+    ? `
+      <div class="mid-cta">
+        <div class="mid-cta-text">
+          <span class="mid-badge">Editor's Pick • Partner</span>
+          <strong>Love this style? Explore full details &amp; matching looks.</strong>
+        </div>
+        <a class="mid-btn" href="${escapeHtml(target)}" target="_blank" rel="noopener noreferrer sponsored">
+          ${escapeHtml(ctaLabel)}
+        </a>
+      </div>`
+    : "";
+
   const galleryHtml = gallery
     .map(
       (imgUrl, idx) => `
       <figure class="gallery-item">
         <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(title)} — Look ${idx + 1}" loading="${idx === 0 ? "eager" : "lazy"}" />
         <figcaption>Look #${idx + 1} — ${escapeHtml(title)}</figcaption>
-      </figure>`
+      </figure>${idx === 0 && gallery.length > 1 ? midCtaHtml : ""}`
     )
     .join("\n");
 
   const ctaHtml = target
     ? `
       <div class="partner-box">
-        <div class="partner-tag">Featured Partner Link</div>
-        <p class="partner-note">Want to discover more styles and partner offers related to this lookbook?</p>
+        <div class="partner-tag">✨ Editor's Pick • Sponsored Partner</div>
+        <h3 class="partner-heading">Want the Full Details Behind This Look?</h3>
+        <p class="partner-note">Discover curated matching pieces, extended gallery highlights, and today's featured partner offers.</p>
         <a class="cta-btn" href="${escapeHtml(target)}" target="_blank" rel="noopener noreferrer sponsored">
           ${escapeHtml(ctaLabel)}
         </a>
-        <div class="disclosure">External link opens in a new tab. We may earn a commission from partner links.</div>
+        <div class="disclosure">Opens in a new tab • Sponsored partner link</div>
+      </div>`
+    : "";
+
+  const stickyBarHtml = target
+    ? `
+      <div class="sticky-cta" id="stickyCta">
+        <div class="sticky-cta-inner">
+          <div class="sticky-info">
+            <span class="sticky-sub">Editor's Pick • Partner</span>
+            <div class="sticky-title">${escapeHtml(title)}</div>
+          </div>
+          <a class="sticky-btn" href="${escapeHtml(target)}" target="_blank" rel="noopener noreferrer sponsored">Open →</a>
+          <button type="button" class="sticky-close" onclick="document.getElementById('stickyCta').remove()" aria-label="Close">✕</button>
+        </div>
       </div>`
     : "";
 
@@ -293,13 +321,50 @@ module.exports = async (req, res) => {
       text-align: center;
     }
 
+    .mid-cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 18px;
+      background: linear-gradient(135deg, #fff1f2 0%, #eff6ff 100%);
+      border: 1px solid #fecdd3;
+      border-radius: 14px;
+      flex-wrap: wrap;
+    }
+    .mid-cta-text { flex: 1; min-width: 200px; }
+    .mid-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #be123c;
+      margin-bottom: 3px;
+    }
+    .mid-cta-text strong { display: block; font-size: 15px; color: #0f172a; line-height: 1.35; }
+    .mid-btn {
+      display: inline-block;
+      background: #e11d48;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.25);
+    }
+    .mid-btn:hover { background: #be123c; }
+
     .partner-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px 20px;
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 28px 22px;
       text-align: center;
       margin: 28px 0;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
     }
     .partner-tag {
       display: inline-block;
@@ -307,27 +372,80 @@ module.exports = async (req, res) => {
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--muted);
-      margin-bottom: 8px;
+      color: #fda4af;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
     }
-    .partner-note { margin: 0 0 14px; font-size: 15px; color: #334155; }
+    .partner-heading {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 22px;
+      line-height: 1.3;
+      margin: 0 0 8px;
+      color: #ffffff;
+    }
+    .partner-note { margin: 0 0 18px; font-size: 14.5px; color: #cbd5e1; max-width: 520px; margin-left: auto; margin-right: auto; }
     .cta-btn {
       display: inline-block;
-      background: var(--accent);
+      background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
       color: #ffffff;
-      padding: 13px 26px;
+      padding: 14px 28px;
       border-radius: 999px;
       text-decoration: none;
       font-weight: 700;
-      font-size: 15px;
-      transition: opacity 0.15s;
+      font-size: 15.5px;
+      box-shadow: 0 6px 18px rgba(244, 63, 94, 0.35);
+      transition: transform 0.15s, opacity 0.15s;
     }
-    .cta-btn:hover { opacity: 0.88; }
+    .cta-btn:hover { transform: translateY(-1px); opacity: 0.95; }
     .disclosure {
-      margin-top: 10px;
+      margin-top: 12px;
       font-size: 12px;
       color: #94a3b8;
     }
+
+    .sticky-cta {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      padding: 10px 14px;
+      z-index: 50;
+      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.18);
+    }
+    .sticky-cta-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sticky-info { flex: 1; min-width: 0; }
+    .sticky-sub { display: block; font-size: 10.5px; color: #fda4af; text-transform: uppercase; font-weight: 700; }
+    .sticky-title { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sticky-btn {
+      background: #f43f5e;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .sticky-close {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+    body { padding-bottom: 64px; }
 
     .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
     .tag {
@@ -445,6 +563,7 @@ module.exports = async (req, res) => {
     </div>
     <div>© ${new Date().getFullYear()} Style Journal. All editorial photos and lookbook stories are curated for fashion inspiration.</div>
   </footer>
+  ${stickyBarHtml}
 </body>
 </html>`;
 
